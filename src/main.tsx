@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import '@coreui/coreui/dist/css/coreui.min.css'
+import './styles.css'
 import App from './App'
 import { AuthProvider } from './auth/AuthProvider'
 

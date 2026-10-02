@@ -15,16 +15,20 @@ import { canAccessRootArea } from './authorization'
 
 export default function App() {
   const auth = useAuth()
-  if (!auth.ready) return <div className="p-5"><CSpinner /></div>
-  if (!auth.authenticated) return <main className="p-5"><h1>Hospital AR</h1><p>Administración del prototipo con datos ficticios.</p><CButton onClick={() => void auth.login()}>Iniciar sesión</CButton></main>
+  if (!auth.ready) return <LoadingScreen label="Preparando Hospital AR" />
+  if (!auth.authenticated) return <main className="login-screen"><section className="login-card"><div className="brand-mark brand-mark--large" aria-hidden="true">H+</div><p className="eyebrow">Plataforma clínica</p><h1>Hospital AR</h1><p>Administración segura del prototipo con datos ficticios.</p><CButton className="primary-action" onClick={() => void auth.login()}>Iniciar sesión</CButton></section></main>
   return <AuthenticatedApp />
+}
+
+function LoadingScreen({ label }: { label: string }) {
+  return <div className="loading-screen"><CSpinner color="info" /><span>{label}</span></div>
 }
 
 function AuthenticatedApp() {
   const { request } = useApi(); const [me, setMe] = useState<Me>(); const [error, setError] = useState('')
   useEffect(() => { void request<Me>('/me').then(setMe).catch(e => setError(String(e.message))) }, [request])
-  if (error) return <p className="p-5 text-danger">{error}</p>
-  if (!me) return <div className="p-5"><CSpinner /></div>
+  if (error) return <main className="login-screen"><section className="login-card"><p className="eyebrow">No pudimos conectar</p><h1>Backend no disponible</h1><p className="text-danger">{error}</p><small>Comprobá que la aplicación Spring Boot esté ejecutándose en el puerto 8080.</small></section></main>
+  if (!me) return <LoadingScreen label="Cargando tu espacio de trabajo" />
   const root = canAccessRootArea(me)
   return <BrowserRouter><Routes><Route element={<Layout me={me} />}><Route index element={<DashboardPage me={me} />} /><Route path="beds" element={<BedsPage />} /><Route path="patients" element={<PatientsPage />} /><Route path="assignments" element={<AssignmentsPage />} /><Route path="scan" element={<ScanPage />} /><Route path="users" element={root ? <UsersPage /> : <Navigate to="/" />} /><Route path="audit" element={root ? <AuditPage /> : <Navigate to="/" />} /><Route path="*" element={<Navigate to="/" />} /></Route></Routes></BrowserRouter>
 }
