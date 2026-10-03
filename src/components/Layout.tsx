@@ -23,7 +23,7 @@ export function Layout({ me }: { me: Me }) {
         <div><strong>Hospital AR</strong><span>Gestión clínica</span></div>
       </div>
       <nav className="sidebar-nav" aria-label="Navegación principal">
-        {links.map(link => <NavLink key={link.to} to={link.to} end={link.end} className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}>
+        {links.map(link => <NavLink key={link.to} to={link.to} end={link.end} aria-label={link.label} title={link.label} className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}>
           <span className="nav-icon" aria-hidden="true">{link.icon}</span><span>{link.label}</span>
         </NavLink>)}
       </nav>

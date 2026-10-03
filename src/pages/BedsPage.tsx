@@ -1,6 +1,7 @@
-import { CButton, CCard, CCardBody, CForm, CFormInput, CFormLabel, CFormSelect, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
+import { CButton, CForm, CFormInput, CFormLabel, CFormSelect, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
 import { FormEvent, useCallback, useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
+import { CrudFormActions, CrudView, type CrudMode } from '../components/CrudView'
 import { useApi } from '../services/api'
 import type { Bed, Me, Page } from '../types'
 import { isRoot } from '../authorization'
@@ -10,25 +11,58 @@ export function BedsPage() {
   const { request, download } = useApi()
   const [beds, setBeds] = useState<Bed[]>([])
   const [error, setError] = useState('')
+  const [mode, setMode] = useState<CrudMode>('list')
   const [editing, setEditing] = useState<Bed>()
+  const [busy, setBusy] = useState(false)
   const root = isRoot(me)
-  const load = useCallback(() => request<Page<Bed>>('/beds?size=100').then(p => setBeds(p.content)).catch(e => setError(String(e.message))), [request])
+  const load = useCallback(() => request<Page<Bed>>('/beds?size=100').then(page => setBeds(page.content)).catch(failure => setError(String(failure.message))), [request])
   useEffect(() => { void load() }, [load])
-  async function create(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const data = new FormData(event.currentTarget)
+
+  function openCreate() { setEditing(undefined); setError(''); setMode('create') }
+  function openEdit(bed: Bed) { setEditing(bed); setError(''); setMode('edit') }
+  function backToList() { setEditing(undefined); setError(''); setMode('list') }
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
     if (editing?.status === 'OCCUPIED') data.set('status', 'OCCUPIED')
+    setError('')
+    setBusy(true)
     try {
-      await request(editing ? `/beds/${editing.id}` : '/beds', { method: editing ? 'PUT' : 'POST', body: JSON.stringify({ visibleCode: data.get('code'), sector: data.get('sector'), room: data.get('room'), status: data.get('status'), version: editing?.version }) })
-      event.currentTarget.reset(); setEditing(undefined); await load()
+      await request(editing ? `/beds/${editing.id}` : '/beds', { method: editing ? 'PUT' : 'POST', body: JSON.stringify({
+        visibleCode: data.get('code'), sector: data.get('sector'), room: data.get('room'),
+        status: data.get('status'), version: editing?.version,
+      }) })
+      await load()
+      setEditing(undefined)
+      setMode('list')
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'No fue posible guardar la cama') }
+    finally { setBusy(false) }
   }
-  async function rotate(id: string) { if (confirm('¿Rotar el QR? El anterior quedará inválido.')) { await request(`/beds/${id}/qr-rotations`, { method: 'POST' }); await load() } }
+
+  async function rotate(id: string) {
+    if (!confirm('¿Rotar el QR? El anterior quedará inválido.')) return
+    try { setError(''); await request(`/beds/${id}/qr-rotations`, { method: 'POST' }); await load() }
+    catch (failure) { setError(failure instanceof Error ? failure.message : 'No fue posible rotar el QR') }
+  }
+
   async function downloadQr(bed: Bed) {
-    try { await download(`/beds/${bed.id}/qr.svg`, `hospital-ar-${bed.visibleCode}.svg`) }
+    try { setError(''); await download(`/beds/${bed.id}/qr.svg`, `hospital-ar-${bed.visibleCode}.svg`) }
     catch (failure) { setError(failure instanceof Error ? failure.message : 'No fue posible descargar el QR') }
   }
-  return <CCard><CCardBody><h1>Camas</h1>{error && <p className="text-danger">{error}</p>}
-    {root && <CForm key={editing?.id ?? 'new'} className="row g-2 mb-4" onSubmit={e => void create(e)}><div className="col"><CFormLabel>Código</CFormLabel><CFormInput name="code" required defaultValue={editing?.visibleCode} /></div><div className="col"><CFormLabel>Sector</CFormLabel><CFormInput name="sector" required defaultValue={editing?.sector} /></div><div className="col"><CFormLabel>Habitación</CFormLabel><CFormInput name="room" required defaultValue={editing?.room} /></div><div className="col"><CFormLabel>Estado</CFormLabel><CFormSelect name="status" defaultValue={editing?.status ?? 'AVAILABLE'}><option value="AVAILABLE">Disponible</option><option value="OUT_OF_SERVICE">Fuera de servicio</option><option value="DISABLED">Deshabilitada</option></CFormSelect></div><div className="col-auto align-self-end"><CButton type="submit">{editing ? 'Guardar' : 'Crear cama'}</CButton>{editing && <CButton type="button" color="secondary" className="ms-2" onClick={() => setEditing(undefined)}>Cancelar</CButton>}</div></CForm>}
-    <CTable responsive striped><CTableHead><CTableRow><CTableHeaderCell>Código</CTableHeaderCell><CTableHeaderCell>Ubicación</CTableHeaderCell><CTableHeaderCell>Estado</CTableHeaderCell><CTableHeaderCell>QR / acciones</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{beds.map(b => <CTableRow key={b.id}><CTableDataCell>{b.visibleCode}</CTableDataCell><CTableDataCell>{b.sector} / {b.room}</CTableDataCell><CTableDataCell>{b.status}</CTableDataCell><CTableDataCell><CButton size="sm" color="info" variant="outline" onClick={() => void downloadQr(b)}>Descargar SVG</CButton>{root && <><CButton size="sm" className="ms-2" variant="outline" onClick={() => setEditing(b)}>Editar</CButton><CButton size="sm" color="warning" className="ms-2" onClick={() => void rotate(b.id)}>Rotar</CButton></>}</CTableDataCell></CTableRow>)}</CTableBody></CTable>
-  </CCardBody></CCard>
+
+  return <CrudView title="Camas" singular="cama" mode={mode} onCreate={root ? openCreate : undefined} onBack={backToList} description={mode === 'list' ? 'Gestioná la ubicación, el estado y los códigos QR de las camas.' : undefined} error={error}>
+    {mode === 'list' ? <CTable responsive striped><CTableHead><CTableRow><CTableHeaderCell>Código</CTableHeaderCell><CTableHeaderCell>Ubicación</CTableHeaderCell><CTableHeaderCell>Estado</CTableHeaderCell><CTableHeaderCell>QR / acciones</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{beds.map(bed => <CTableRow key={bed.id}><CTableDataCell>{bed.visibleCode}</CTableDataCell><CTableDataCell>{bed.sector} / {bed.room}</CTableDataCell><CTableDataCell>{bed.status}</CTableDataCell><CTableDataCell><div className="crud-row-actions"><CButton size="sm" color="info" variant="outline" onClick={() => void downloadQr(bed)}>Descargar SVG</CButton>{root && <><CButton size="sm" variant="outline" onClick={() => openEdit(bed)}>Editar</CButton><CButton size="sm" color="warning" onClick={() => void rotate(bed.id)}>Rotar</CButton></>}</div></CTableDataCell></CTableRow>)}</CTableBody></CTable>
+      : root && <CForm key={editing?.id ?? 'new'} className="crud-form" onSubmit={event => void save(event)}>
+        <div className="crud-form-intro"><h2>Datos de la cama</h2><p>Completá el código visible y la ubicación para identificarla en el panel.</p></div>
+        <div className="crud-field-grid">
+          <div><CFormLabel htmlFor="bed-code">Código</CFormLabel><CFormInput id="bed-code" name="code" required maxLength={40} defaultValue={editing?.visibleCode} /></div>
+          <div><CFormLabel htmlFor="bed-sector">Sector</CFormLabel><CFormInput id="bed-sector" name="sector" required maxLength={80} defaultValue={editing?.sector} /></div>
+          <div><CFormLabel htmlFor="bed-room">Habitación</CFormLabel><CFormInput id="bed-room" name="room" required maxLength={80} defaultValue={editing?.room} /></div>
+          <div><CFormLabel htmlFor="bed-status">Estado</CFormLabel><CFormSelect id="bed-status" name="status" defaultValue={editing?.status ?? 'AVAILABLE'} disabled={editing?.status === 'OCCUPIED'}><option value="AVAILABLE">Disponible</option><option value="OUT_OF_SERVICE">Fuera de servicio</option><option value="DISABLED">Deshabilitada</option>{editing?.status === 'OCCUPIED' && <option value="OCCUPIED">Ocupada</option>}</CFormSelect></div>
+        </div>
+        {editing?.status === 'OCCUPIED' && <p className="crud-form-note">Para cambiar el estado de una cama ocupada, finalizá primero su asignación.</p>}
+        <CrudFormActions mode={mode} busy={busy} onCancel={backToList} />
+      </CForm>}
+  </CrudView>
 }

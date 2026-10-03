@@ -1,28 +1,75 @@
-import { CButton, CCard, CCardBody, CForm, CFormInput, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
+import { CButton, CForm, CFormInput, CFormLabel, CFormTextarea, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
 import { FormEvent, useCallback, useEffect, useState } from 'react'
+import { CrudFormActions, CrudView, type CrudMode } from '../components/CrudView'
 import { useApi } from '../services/api'
 import type { Page, Patient } from '../types'
 
+const clinicalLists = [
+  { name: 'conditions', label: 'Patologías de base', field: 'baseConditions' },
+  { name: 'evolution', label: 'Evolución diaria', field: 'dailyEvolution' },
+  { name: 'treatment', label: 'Tratamiento actual', field: 'currentTreatment' },
+  { name: 'indications', label: 'Indicaciones', field: 'indications' },
+  { name: 'studies', label: 'Estudios positivos', field: 'positiveStudies' },
+] as const
+
+const vitalFields = [
+  { name: 'heartRate', label: 'Frecuencia cardíaca' },
+  { name: 'bloodPressure', label: 'Presión arterial' },
+  { name: 'temperature', label: 'Temperatura' },
+  { name: 'oxygenSaturation', label: 'Saturación de oxígeno' },
+  { name: 'respiratoryRate', label: 'Frecuencia respiratoria' },
+] as const
+
 export function PatientsPage() {
-  const { request } = useApi(); const [patients, setPatients] = useState<Patient[]>([]); const [error, setError] = useState('')
+  const { request } = useApi()
+  const [patients, setPatients] = useState<Patient[]>([])
+  const [error, setError] = useState('')
+  const [mode, setMode] = useState<CrudMode>('list')
   const [editing, setEditing] = useState<Patient>()
-  const load = useCallback(() => request<Page<Patient>>('/patients?size=100').then(p => setPatients(p.content)).catch(e => setError(String(e.message))), [request])
+  const [busy, setBusy] = useState(false)
+  const load = useCallback(() => request<Page<Patient>>('/patients?size=100').then(page => setPatients(page.content)).catch(failure => setError(String(failure.message))), [request])
   useEffect(() => { void load() }, [load])
-  async function create(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const d = new FormData(event.currentTarget)
-    const list = (name: string) => String(d.get(name) ?? '').split(';').map(value => value.trim()).filter(Boolean)
-    const payload = { fictionalDocument: d.get('document'), givenName: d.get('givenName'), familyName: d.get('familyName'), birthDate: d.get('birthDate'), sex: d.get('sex'), admissionReason: d.get('reason'), baseConditions: list('conditions'), vitalSigns: { heartRate: d.get('heartRate'), bloodPressure: d.get('bloodPressure'), temperature: d.get('temperature'), oxygenSaturation: d.get('oxygenSaturation'), respiratoryRate: d.get('respiratoryRate') }, dailyEvolution: list('evolution'), currentTreatment: list('treatment'), indications: list('indications'), positiveStudies: list('studies'), version: editing?.version }
+
+  function openCreate() { setEditing(undefined); setError(''); setMode('create') }
+  function openEdit(patient: Patient) { setEditing(patient); setError(''); setMode('edit') }
+  function backToList() { setEditing(undefined); setError(''); setMode('list') }
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    const list = (name: string) => String(data.get(name) ?? '').split(';').map(value => value.trim()).filter(Boolean)
+    const vitalSigns = Object.fromEntries(vitalFields.map(field => [field.name, String(data.get(field.name) ?? '')]))
+    setError('')
+    setBusy(true)
     try {
-      await request(editing ? `/patients/${editing.id}` : '/patients', { method: editing ? 'PUT' : 'POST', body: JSON.stringify(payload) })
-      event.currentTarget.reset(); setEditing(undefined); await load()
+      await request(editing ? `/patients/${editing.id}` : '/patients', { method: editing ? 'PUT' : 'POST', body: JSON.stringify({
+        fictionalDocument: data.get('document'), givenName: data.get('givenName'), familyName: data.get('familyName'),
+        birthDate: data.get('birthDate'), sex: data.get('sex'), admissionReason: data.get('reason'),
+        baseConditions: list('conditions'), vitalSigns, dailyEvolution: list('evolution'),
+        currentTreatment: list('treatment'), indications: list('indications'), positiveStudies: list('studies'),
+        version: editing?.version,
+      }) })
+      await load()
+      setEditing(undefined)
+      setMode('list')
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'No fue posible guardar el paciente') }
+    finally { setBusy(false) }
   }
-  return <CCard><CCardBody><h1>Pacientes ficticios</h1>{error && <p className="text-danger">{error}</p>}<CForm key={editing?.id ?? 'new'} className="row g-2 mb-4" onSubmit={e => void create(e)}>
-      <CFormInput className="col-md-2" name="document" placeholder="Documento ficticio" required defaultValue={editing?.fictionalDocument} /><CFormInput className="col-md-2" name="givenName" placeholder="Nombre" required defaultValue={editing?.givenName} /><CFormInput className="col-md-2" name="familyName" placeholder="Apellido" required defaultValue={editing?.familyName} /><CFormInput className="col-md-2" name="birthDate" type="date" required defaultValue={editing?.birthDate} /><CFormInput className="col-md-2" name="sex" placeholder="Sexo" required defaultValue={editing?.sex} /><CFormInput className="col-md-2" name="reason" placeholder="Motivo ficticio" required defaultValue={editing?.admissionReason} />
-      <CFormInput className="col-md-4" name="conditions" placeholder="Patologías; separadas por ;" defaultValue={editing?.baseConditions.join('; ')} /><CFormInput className="col-md-4" name="evolution" placeholder="Evolución; separada por ;" defaultValue={editing?.dailyEvolution.join('; ')} /><CFormInput className="col-md-4" name="treatment" placeholder="Tratamiento; separado por ;" defaultValue={editing?.currentTreatment.join('; ')} /><CFormInput className="col-md-4" name="indications" placeholder="Indicaciones; separadas por ;" defaultValue={editing?.indications.join('; ')} /><CFormInput className="col-md-4" name="studies" placeholder="Estudios positivos; separados por ;" defaultValue={editing?.positiveStudies.join('; ')} />
-      <CFormInput className="col" name="heartRate" placeholder="FC" defaultValue={editing?.vitalSigns.heartRate} /><CFormInput className="col" name="bloodPressure" placeholder="TA" defaultValue={editing?.vitalSigns.bloodPressure} /><CFormInput className="col" name="temperature" placeholder="Temperatura" defaultValue={editing?.vitalSigns.temperature} /><CFormInput className="col" name="oxygenSaturation" placeholder="Sat. O₂" defaultValue={editing?.vitalSigns.oxygenSaturation} /><CFormInput className="col" name="respiratoryRate" placeholder="FR" defaultValue={editing?.vitalSigns.respiratoryRate} />
-      <div className="col-auto"><CButton type="submit">{editing ? 'Guardar' : 'Crear'}</CButton>{editing && <CButton className="ms-2" color="secondary" type="button" onClick={() => setEditing(undefined)}>Cancelar</CButton>}</div>
-    </CForm>
-    <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Documento</CTableHeaderCell><CTableHeaderCell>Paciente</CTableHeaderCell><CTableHeaderCell>Motivo</CTableHeaderCell><CTableHeaderCell>Acción</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{patients.map(p => <CTableRow key={p.id}><CTableDataCell>{p.fictionalDocument}</CTableDataCell><CTableDataCell>{p.givenName} {p.familyName}</CTableDataCell><CTableDataCell>{p.admissionReason}</CTableDataCell><CTableDataCell><CButton size="sm" variant="outline" onClick={() => setEditing(p)}>Editar</CButton></CTableDataCell></CTableRow>)}</CTableBody></CTable>
-  </CCardBody></CCard>
+
+  return <CrudView title="Pacientes ficticios" singular="paciente" mode={mode} onCreate={openCreate} onBack={backToList} description={mode === 'list' ? 'Consultá y administrá los datos clínicos ficticios.' : undefined} error={error}>
+    {mode === 'list' ? <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Documento</CTableHeaderCell><CTableHeaderCell>Paciente</CTableHeaderCell><CTableHeaderCell>Motivo</CTableHeaderCell><CTableHeaderCell>Acción</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{patients.map(patient => <CTableRow key={patient.id}><CTableDataCell>{patient.fictionalDocument}</CTableDataCell><CTableDataCell>{patient.givenName} {patient.familyName}</CTableDataCell><CTableDataCell>{patient.admissionReason}</CTableDataCell><CTableDataCell><CButton size="sm" variant="outline" onClick={() => openEdit(patient)}>Editar</CButton></CTableDataCell></CTableRow>)}</CTableBody></CTable>
+      : <CForm key={editing?.id ?? 'new'} className="crud-form" onSubmit={event => void save(event)}>
+        <section className="crud-form-section"><div className="crud-form-intro"><h2>Datos personales</h2><p>Usá exclusivamente datos ficticios.</p></div><div className="crud-field-grid">
+          <div><CFormLabel htmlFor="patient-document">Documento ficticio</CFormLabel><CFormInput id="patient-document" name="document" required maxLength={40} defaultValue={editing?.fictionalDocument} /></div>
+          <div><CFormLabel htmlFor="patient-given-name">Nombre</CFormLabel><CFormInput id="patient-given-name" name="givenName" required maxLength={100} defaultValue={editing?.givenName} /></div>
+          <div><CFormLabel htmlFor="patient-family-name">Apellido</CFormLabel><CFormInput id="patient-family-name" name="familyName" required maxLength={100} defaultValue={editing?.familyName} /></div>
+          <div><CFormLabel htmlFor="patient-birth-date">Fecha de nacimiento</CFormLabel><CFormInput id="patient-birth-date" name="birthDate" type="date" required max={new Date().toISOString().slice(0, 10)} defaultValue={editing?.birthDate} /></div>
+          <div><CFormLabel htmlFor="patient-sex">Sexo</CFormLabel><CFormInput id="patient-sex" name="sex" required maxLength={30} defaultValue={editing?.sex} /></div>
+          <div className="crud-field-wide"><CFormLabel htmlFor="patient-reason">Motivo de ingreso</CFormLabel><CFormTextarea id="patient-reason" name="reason" required maxLength={2000} rows={3} defaultValue={editing?.admissionReason} /></div>
+        </div></section>
+        <section className="crud-form-section"><div className="crud-form-intro"><h2>Signos vitales</h2></div><div className="crud-field-grid">{vitalFields.map(field => <div key={field.name}><CFormLabel htmlFor={`patient-${field.name}`}>{field.label}</CFormLabel><CFormInput id={`patient-${field.name}`} name={field.name} defaultValue={editing?.vitalSigns?.[field.name]} /></div>)}</div></section>
+        <section className="crud-form-section"><div className="crud-form-intro"><h2>Información clínica</h2><p>Separá los elementos de cada campo con punto y coma (;).</p></div><div className="crud-field-grid">{clinicalLists.map(field => <div key={field.name} className="crud-field-wide"><CFormLabel htmlFor={`patient-${field.name}`}>{field.label}</CFormLabel><CFormTextarea id={`patient-${field.name}`} name={field.name} rows={2} defaultValue={editing?.[field.field]?.join('; ')} /></div>)}</div></section>
+        <CrudFormActions mode={mode} busy={busy} onCancel={backToList} />
+      </CForm>}
+  </CrudView>
 }

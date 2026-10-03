@@ -1,55 +1,72 @@
-import { CButton, CCard, CCardBody, CForm, CFormInput, CFormSelect, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
+import { CButton, CCard, CCardBody, CForm, CFormInput, CFormLabel, CFormSelect, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
 import { FormEvent, useCallback, useEffect, useState } from 'react'
+import { CrudFormActions, CrudView, type CrudMode } from '../components/CrudView'
 import { useApi } from '../services/api'
-import type { Page, Role, UserAccount } from '../types'
+import type { Page, UserAccount } from '../types'
 
 export function UsersPage() {
   const { request } = useApi()
   const [users, setUsers] = useState<UserAccount[]>([])
   const [error, setError] = useState('')
+  const [mode, setMode] = useState<CrudMode>('list')
+  const [editing, setEditing] = useState<UserAccount>()
+  const [busy, setBusy] = useState(false)
   const load = useCallback(() => request<Page<UserAccount>>('/users?size=100')
     .then(page => setUsers(page.content)).catch(failure => setError(String(failure.message))), [request])
   useEffect(() => { void load() }, [load])
 
-  async function create(event: FormEvent<HTMLFormElement>) {
+  function openCreate() { setEditing(undefined); setError(''); setMode('create') }
+  function openEdit(user: UserAccount) { setEditing(user); setError(''); setMode('edit') }
+  function backToList() { setEditing(undefined); setError(''); setMode('list') }
+
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const data = new FormData(event.currentTarget)
     setError('')
-    const form = event.currentTarget
-    const data = new FormData(form)
+    setBusy(true)
     try {
-      await request('/users', { method: 'POST', body: JSON.stringify({
-        username: data.get('username'), displayName: data.get('displayName'),
-        initialPassword: data.get('initialPassword'), roles: [data.get('role')],
-      }) })
-      form.reset()
+      if (editing) {
+        await request(`/users/${editing.id}`, { method: 'PUT', body: JSON.stringify({
+          displayName: data.get('displayName'), enabled: data.get('enabled') === 'true',
+          roles: [data.get('role')], version: editing.version,
+        }) })
+      } else {
+        await request('/users', { method: 'POST', body: JSON.stringify({
+          username: data.get('username'), displayName: data.get('displayName'),
+          initialPassword: data.get('initialPassword'), roles: [data.get('role')],
+        }) })
+      }
       await load()
-    } catch (failure) { setError(failure instanceof Error ? failure.message : 'No fue posible crear el usuario') }
+      setEditing(undefined)
+      setMode('list')
+    } catch (failure) { setError(failure instanceof Error ? failure.message : 'No fue posible guardar el usuario') }
+    finally { setBusy(false) }
   }
 
-  async function update(user: UserAccount, enabled: boolean, role: Role) {
+  async function toggleEnabled(user: UserAccount) {
     setError('')
     try {
       await request(`/users/${user.id}`, { method: 'PUT', body: JSON.stringify({
-        displayName: user.displayName, enabled, roles: [role], version: user.version,
+        displayName: user.displayName, enabled: !user.enabled, roles: user.roles, version: user.version,
       }) })
       await load()
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'No fue posible actualizar el usuario') }
   }
 
-  return <CCard><CCardBody><h1>Usuarios</h1>
-    <p>La contraseña inicial es temporal: Keycloak obliga a cambiarla en el primer acceso.</p>
-    {error && <p className="text-danger">{error}</p>}
-    <CForm className="row g-2 mb-4" onSubmit={event => void create(event)}>
-      <CFormInput className="col" name="username" placeholder="Usuario" required maxLength={120} />
-      <CFormInput className="col" name="displayName" placeholder="Nombre visible ficticio" required maxLength={160} />
-      <CFormInput className="col" name="initialPassword" type="password" placeholder="Clave temporal (12+ caracteres)" required minLength={12} maxLength={128} autoComplete="new-password" />
-      <CFormSelect className="col" name="role" defaultValue="MEDICO"><option value="MEDICO">MEDICO</option><option value="ROOT">ROOT</option></CFormSelect>
-      <CButton className="col-auto" type="submit">Crear</CButton>
-    </CForm>
-    <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Usuario</CTableHeaderCell><CTableHeaderCell>Nombre</CTableHeaderCell><CTableHeaderCell>Rol</CTableHeaderCell><CTableHeaderCell>Estado</CTableHeaderCell><CTableHeaderCell>Acciones</CTableHeaderCell></CTableRow></CTableHead>
-      <CTableBody>{users.map(user => { const role: Role = user.roles.includes('ROOT') ? 'ROOT' : 'MEDICO'; return <CTableRow key={user.id}><CTableDataCell>{user.username}</CTableDataCell><CTableDataCell>{user.displayName}</CTableDataCell><CTableDataCell><CFormSelect size="sm" value={role} onChange={event => void update(user, user.enabled, event.target.value as Role)}><option value="MEDICO">MEDICO</option><option value="ROOT">ROOT</option></CFormSelect></CTableDataCell><CTableDataCell>{user.enabled ? 'Activo' : 'Deshabilitado'}</CTableDataCell><CTableDataCell><CButton size="sm" color={user.enabled ? 'danger' : 'success'} variant="outline" onClick={() => void update(user, !user.enabled, role)}>{user.enabled ? 'Deshabilitar' : 'Habilitar'}</CButton></CTableDataCell></CTableRow> })}</CTableBody>
-    </CTable>
-  </CCardBody></CCard>
+  return <CrudView title="Usuarios" singular="usuario" mode={mode} onCreate={openCreate} onBack={backToList} description={mode === 'list' ? 'Administrá los accesos y roles del equipo.' : undefined} error={error}>
+    {mode === 'list' ? <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Usuario</CTableHeaderCell><CTableHeaderCell>Nombre</CTableHeaderCell><CTableHeaderCell>Rol</CTableHeaderCell><CTableHeaderCell>Estado</CTableHeaderCell><CTableHeaderCell>Acciones</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{users.map(user => <CTableRow key={user.id}><CTableDataCell>{user.username}</CTableDataCell><CTableDataCell>{user.displayName}</CTableDataCell><CTableDataCell>{user.roles.includes('ROOT') ? 'ROOT' : 'MEDICO'}</CTableDataCell><CTableDataCell>{user.enabled ? 'Activo' : 'Deshabilitado'}</CTableDataCell><CTableDataCell><div className="crud-row-actions"><CButton size="sm" variant="outline" onClick={() => openEdit(user)}>Editar</CButton><CButton size="sm" color={user.enabled ? 'danger' : 'success'} variant="outline" onClick={() => void toggleEnabled(user)}>{user.enabled ? 'Deshabilitar' : 'Habilitar'}</CButton></div></CTableDataCell></CTableRow>)}</CTableBody></CTable>
+      : <CForm key={editing?.id ?? 'new'} className="crud-form" onSubmit={event => void save(event)}>
+        <div className="crud-form-intro"><h2>Datos del usuario</h2><p>{editing ? 'Actualizá el nombre visible, el rol o el estado.' : 'La contraseña inicial es temporal: Keycloak obliga a cambiarla en el primer acceso.'}</p></div>
+        <div className="crud-field-grid">
+          {mode === 'create' && <div><CFormLabel htmlFor="user-username">Usuario</CFormLabel><CFormInput id="user-username" name="username" required maxLength={120} autoComplete="username" /></div>}
+          <div><CFormLabel htmlFor="user-display-name">Nombre visible ficticio</CFormLabel><CFormInput id="user-display-name" name="displayName" required maxLength={160} defaultValue={editing?.displayName} /></div>
+          {mode === 'create' && <div><CFormLabel htmlFor="user-password">Contraseña temporal</CFormLabel><CFormInput id="user-password" name="initialPassword" type="password" required minLength={12} maxLength={128} autoComplete="new-password" /><small className="crud-field-help">Entre 12 y 128 caracteres.</small></div>}
+          <div><CFormLabel htmlFor="user-role">Rol</CFormLabel><CFormSelect id="user-role" name="role" defaultValue={editing?.roles.includes('ROOT') ? 'ROOT' : 'MEDICO'}><option value="MEDICO">MEDICO</option><option value="ROOT">ROOT</option></CFormSelect></div>
+          {mode === 'edit' && <div><CFormLabel htmlFor="user-enabled">Estado</CFormLabel><CFormSelect id="user-enabled" name="enabled" defaultValue={String(editing?.enabled)}><option value="true">Activo</option><option value="false">Deshabilitado</option></CFormSelect></div>}
+        </div>
+        <CrudFormActions mode={mode} busy={busy} onCancel={backToList} />
+      </CForm>}
+  </CrudView>
 }
 
 export function AuditPage() {
