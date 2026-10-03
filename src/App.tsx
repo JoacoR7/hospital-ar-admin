@@ -16,7 +16,7 @@ import { canAccessRootArea } from './authorization'
 export default function App() {
   const auth = useAuth()
   if (!auth.ready) return <LoadingScreen label="Preparando Hospital AR" />
-  if (!auth.authenticated) return <main className="login-screen"><section className="login-card"><div className="brand-mark brand-mark--large" aria-hidden="true">H+</div><p className="eyebrow">Plataforma clínica</p><h1>Hospital AR</h1><p>Administración segura del prototipo con datos ficticios.</p><CButton className="primary-action" onClick={() => void auth.login()}>Iniciar sesión</CButton></section></main>
+  if (!auth.authenticated) return <main className="login-screen"><section className="login-card"><div className="brand-mark brand-mark--large" aria-hidden="true">H+</div><p className="eyebrow">Plataforma clínica</p><h1>Hospital AR</h1><p>Administrá camas, pacientes y asignaciones desde un solo lugar.</p><CButton className="primary-action" onClick={() => void auth.login()}>Iniciar sesión</CButton></section></main>
   return <AuthenticatedApp />
 }
 

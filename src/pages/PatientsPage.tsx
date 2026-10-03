@@ -56,11 +56,11 @@ export function PatientsPage() {
     finally { setBusy(false) }
   }
 
-  return <CrudView title="Pacientes ficticios" singular="paciente" mode={mode} onCreate={openCreate} onBack={backToList} description={mode === 'list' ? 'Consultá y administrá los datos clínicos ficticios.' : undefined} error={error}>
+  return <CrudView title="Pacientes" singular="paciente" mode={mode} onCreate={openCreate} onBack={backToList} description={mode === 'list' ? 'Consultá y administrá los datos clínicos.' : undefined} error={error}>
     {mode === 'list' ? <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Documento</CTableHeaderCell><CTableHeaderCell>Paciente</CTableHeaderCell><CTableHeaderCell>Motivo</CTableHeaderCell><CTableHeaderCell>Acción</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{patients.map(patient => <CTableRow key={patient.id}><CTableDataCell>{patient.fictionalDocument}</CTableDataCell><CTableDataCell>{patient.givenName} {patient.familyName}</CTableDataCell><CTableDataCell>{patient.admissionReason}</CTableDataCell><CTableDataCell><CButton size="sm" variant="outline" onClick={() => openEdit(patient)}>Editar</CButton></CTableDataCell></CTableRow>)}</CTableBody></CTable>
       : <CForm key={editing?.id ?? 'new'} className="crud-form" onSubmit={event => void save(event)}>
-        <section className="crud-form-section"><div className="crud-form-intro"><h2>Datos personales</h2><p>Usá exclusivamente datos ficticios.</p></div><div className="crud-field-grid">
-          <div><CFormLabel htmlFor="patient-document">Documento ficticio</CFormLabel><CFormInput id="patient-document" name="document" required maxLength={40} defaultValue={editing?.fictionalDocument} /></div>
+        <section className="crud-form-section"><div className="crud-form-intro"><h2>Datos personales</h2><p>Completá la información de identificación del paciente.</p></div><div className="crud-field-grid">
+          <div><CFormLabel htmlFor="patient-document">Documento</CFormLabel><CFormInput id="patient-document" name="document" required maxLength={40} defaultValue={editing?.fictionalDocument} /></div>
           <div><CFormLabel htmlFor="patient-given-name">Nombre</CFormLabel><CFormInput id="patient-given-name" name="givenName" required maxLength={100} defaultValue={editing?.givenName} /></div>
           <div><CFormLabel htmlFor="patient-family-name">Apellido</CFormLabel><CFormInput id="patient-family-name" name="familyName" required maxLength={100} defaultValue={editing?.familyName} /></div>
           <div><CFormLabel htmlFor="patient-birth-date">Fecha de nacimiento</CFormLabel><CFormInput id="patient-birth-date" name="birthDate" type="date" required max={new Date().toISOString().slice(0, 10)} defaultValue={editing?.birthDate} /></div>

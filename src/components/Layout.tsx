@@ -44,7 +44,6 @@ export function Layout({ me }: { me: Me }) {
           <span className="sidebar-item-icon"><SidebarIcon name={link.icon} /></span><span>{link.label}</span>
         </NavLink>)}
       </nav>
-      <div className="sidebar-note"><span className="status-dot" /> Entorno local</div>
     </aside>
     <div className="app-content">
       <header className="topbar">
