@@ -1,6 +1,7 @@
-import { CButton, CForm, CFormLabel, CFormSelect, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
+import { CForm, CFormLabel, CFormSelect, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
 import { FormEvent, useCallback, useEffect, useState } from 'react'
 import { CrudFormActions, CrudView, type CrudMode } from '../components/CrudView'
+import { RowActionsMenu } from '../components/RowActionsMenu'
 import { useApi } from '../services/api'
 import type { Assignment, Bed, Page, Patient } from '../types'
 
@@ -59,7 +60,7 @@ export function AssignmentsPage() {
   const availablePatients = patients.filter(patient => !assignedPatients.has(patient.id))
 
   return <CrudView title="Asignaciones" singular="asignación" mode={mode} onCreate={() => { setError(''); setMode('create') }} onBack={() => { setError(''); setMode('list') }} description={mode === 'list' ? 'Vinculá pacientes con camas disponibles.' : undefined} error={error}>
-    {mode === 'list' ? <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Cama</CTableHeaderCell><CTableHeaderCell>Paciente</CTableHeaderCell><CTableHeaderCell>Desde</CTableHeaderCell><CTableHeaderCell>Acción</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{assignments.map(assignment => { const bed = beds.find(value => value.id === assignment.bedId); const patient = patients.find(value => value.id === assignment.patientId); return <CTableRow key={assignment.id}><CTableDataCell>{bed?.visibleCode}</CTableDataCell><CTableDataCell>{patient?.givenName} {patient?.familyName}</CTableDataCell><CTableDataCell>{new Date(assignment.startedAt).toLocaleString()}</CTableDataCell><CTableDataCell><CButton size="sm" color="danger" variant="outline" onClick={() => void end(assignment)}>Finalizar</CButton></CTableDataCell></CTableRow> })}</CTableBody></CTable>
+    {mode === 'list' ? <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Acciones</CTableHeaderCell><CTableHeaderCell>Cama</CTableHeaderCell><CTableHeaderCell>Paciente</CTableHeaderCell><CTableHeaderCell>Desde</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{assignments.map(assignment => { const bed = beds.find(value => value.id === assignment.bedId); const patient = patients.find(value => value.id === assignment.patientId); return <CTableRow key={assignment.id}><CTableDataCell><RowActionsMenu itemLabel={`asignación de ${patient?.givenName ?? 'paciente'} a ${bed?.visibleCode ?? 'cama'}`} actions={[{ label: 'Finalizar', onClick: () => void end(assignment), tone: 'danger' }]} /></CTableDataCell><CTableDataCell>{bed?.visibleCode}</CTableDataCell><CTableDataCell>{patient?.givenName} {patient?.familyName}</CTableDataCell><CTableDataCell>{new Date(assignment.startedAt).toLocaleString()}</CTableDataCell></CTableRow> })}</CTableBody></CTable>
       : <CForm className="crud-form" onSubmit={event => void assign(event)}>
         <div className="crud-form-intro"><h2>Datos de la asignación</h2><p>Elegí una cama disponible y un paciente sin asignación activa.</p></div>
         <div className="crud-field-grid">

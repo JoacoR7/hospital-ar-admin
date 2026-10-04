@@ -1,7 +1,8 @@
-import { CButton, CForm, CFormInput, CFormLabel, CFormSelect, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
+import { CForm, CFormInput, CFormLabel, CFormSelect, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
 import { FormEvent, useCallback, useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { CrudFormActions, CrudView, type CrudMode } from '../components/CrudView'
+import { RowActionsMenu } from '../components/RowActionsMenu'
 import { useApi } from '../services/api'
 import type { Bed, Me, Page } from '../types'
 import { isRoot } from '../authorization'
@@ -52,7 +53,13 @@ export function BedsPage() {
   }
 
   return <CrudView title="Camas" singular="cama" mode={mode} onCreate={root ? openCreate : undefined} onBack={backToList} description={mode === 'list' ? 'Gestioná la ubicación, el estado y los códigos QR de las camas.' : undefined} error={error}>
-    {mode === 'list' ? <CTable responsive striped><CTableHead><CTableRow><CTableHeaderCell>Código</CTableHeaderCell><CTableHeaderCell>Ubicación</CTableHeaderCell><CTableHeaderCell>Estado</CTableHeaderCell><CTableHeaderCell>QR / acciones</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{beds.map(bed => <CTableRow key={bed.id}><CTableDataCell>{bed.visibleCode}</CTableDataCell><CTableDataCell>{bed.sector} / {bed.room}</CTableDataCell><CTableDataCell>{bed.status}</CTableDataCell><CTableDataCell><div className="crud-row-actions"><CButton size="sm" color="info" variant="outline" onClick={() => void downloadQr(bed)}>Descargar SVG</CButton>{root && <><CButton size="sm" variant="outline" onClick={() => openEdit(bed)}>Editar</CButton><CButton size="sm" color="warning" onClick={() => void rotate(bed.id)}>Rotar</CButton></>}</div></CTableDataCell></CTableRow>)}</CTableBody></CTable>
+    {mode === 'list' ? <CTable responsive striped><CTableHead><CTableRow><CTableHeaderCell>Acciones</CTableHeaderCell><CTableHeaderCell>Código</CTableHeaderCell><CTableHeaderCell>Ubicación</CTableHeaderCell><CTableHeaderCell>Estado</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{beds.map(bed => <CTableRow key={bed.id}><CTableDataCell><RowActionsMenu itemLabel={`cama ${bed.visibleCode}`} actions={[
+      { label: 'Descargar QR', onClick: () => void downloadQr(bed) },
+      ...(root ? [
+        { label: 'Editar', onClick: () => openEdit(bed) },
+        { label: 'Rotar QR', onClick: () => void rotate(bed.id), tone: 'warning' as const },
+      ] : []),
+    ]} /></CTableDataCell><CTableDataCell>{bed.visibleCode}</CTableDataCell><CTableDataCell>{bed.sector} / {bed.room}</CTableDataCell><CTableDataCell>{bed.status}</CTableDataCell></CTableRow>)}</CTableBody></CTable>
       : root && <CForm key={editing?.id ?? 'new'} className="crud-form" onSubmit={event => void save(event)}>
         <div className="crud-form-intro"><h2>Datos de la cama</h2><p>Completá el código visible y la ubicación para identificarla en el panel.</p></div>
         <div className="crud-field-grid">

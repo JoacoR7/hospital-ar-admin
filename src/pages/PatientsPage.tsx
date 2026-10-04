@@ -1,6 +1,7 @@
-import { CButton, CForm, CFormInput, CFormLabel, CFormTextarea, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
+import { CForm, CFormInput, CFormLabel, CFormTextarea, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
 import { FormEvent, useCallback, useEffect, useState } from 'react'
 import { CrudFormActions, CrudView, type CrudMode } from '../components/CrudView'
+import { RowActionsMenu } from '../components/RowActionsMenu'
 import { useApi } from '../services/api'
 import type { Page, Patient } from '../types'
 
@@ -57,7 +58,7 @@ export function PatientsPage() {
   }
 
   return <CrudView title="Pacientes" singular="paciente" mode={mode} onCreate={openCreate} onBack={backToList} description={mode === 'list' ? 'Consultá y administrá los datos clínicos.' : undefined} error={error}>
-    {mode === 'list' ? <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Documento</CTableHeaderCell><CTableHeaderCell>Paciente</CTableHeaderCell><CTableHeaderCell>Motivo</CTableHeaderCell><CTableHeaderCell>Acción</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{patients.map(patient => <CTableRow key={patient.id}><CTableDataCell>{patient.fictionalDocument}</CTableDataCell><CTableDataCell>{patient.givenName} {patient.familyName}</CTableDataCell><CTableDataCell>{patient.admissionReason}</CTableDataCell><CTableDataCell><CButton size="sm" variant="outline" onClick={() => openEdit(patient)}>Editar</CButton></CTableDataCell></CTableRow>)}</CTableBody></CTable>
+    {mode === 'list' ? <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Acciones</CTableHeaderCell><CTableHeaderCell>Documento</CTableHeaderCell><CTableHeaderCell>Paciente</CTableHeaderCell><CTableHeaderCell>Motivo</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{patients.map(patient => <CTableRow key={patient.id}><CTableDataCell><RowActionsMenu itemLabel={`paciente ${patient.givenName} ${patient.familyName}`} actions={[{ label: 'Editar', onClick: () => openEdit(patient) }]} /></CTableDataCell><CTableDataCell>{patient.fictionalDocument}</CTableDataCell><CTableDataCell>{patient.givenName} {patient.familyName}</CTableDataCell><CTableDataCell>{patient.admissionReason}</CTableDataCell></CTableRow>)}</CTableBody></CTable>
       : <CForm key={editing?.id ?? 'new'} className="crud-form" onSubmit={event => void save(event)}>
         <section className="crud-form-section"><div className="crud-form-intro"><h2>Datos personales</h2><p>Completá la información de identificación del paciente.</p></div><div className="crud-field-grid">
           <div><CFormLabel htmlFor="patient-document">Documento</CFormLabel><CFormInput id="patient-document" name="document" required maxLength={40} defaultValue={editing?.fictionalDocument} /></div>

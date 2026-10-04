@@ -1,6 +1,7 @@
-import { CButton, CCard, CCardBody, CForm, CFormInput, CFormLabel, CFormSelect, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
+import { CCard, CCardBody, CForm, CFormInput, CFormLabel, CFormSelect, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
 import { FormEvent, useCallback, useEffect, useState } from 'react'
 import { CrudFormActions, CrudView, type CrudMode } from '../components/CrudView'
+import { RowActionsMenu } from '../components/RowActionsMenu'
 import { useApi } from '../services/api'
 import type { Page, UserAccount } from '../types'
 
@@ -54,7 +55,10 @@ export function UsersPage() {
   }
 
   return <CrudView title="Usuarios" singular="usuario" mode={mode} onCreate={openCreate} onBack={backToList} description={mode === 'list' ? 'Administrá los accesos y roles del equipo.' : undefined} error={error}>
-    {mode === 'list' ? <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Usuario</CTableHeaderCell><CTableHeaderCell>Nombre</CTableHeaderCell><CTableHeaderCell>Rol</CTableHeaderCell><CTableHeaderCell>Estado</CTableHeaderCell><CTableHeaderCell>Acciones</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{users.map(user => <CTableRow key={user.id}><CTableDataCell>{user.username}</CTableDataCell><CTableDataCell>{user.displayName}</CTableDataCell><CTableDataCell>{user.roles.includes('ROOT') ? 'ROOT' : 'MEDICO'}</CTableDataCell><CTableDataCell>{user.enabled ? 'Activo' : 'Deshabilitado'}</CTableDataCell><CTableDataCell><div className="crud-row-actions"><CButton size="sm" variant="outline" onClick={() => openEdit(user)}>Editar</CButton><CButton size="sm" color={user.enabled ? 'danger' : 'success'} variant="outline" onClick={() => void toggleEnabled(user)}>{user.enabled ? 'Deshabilitar' : 'Habilitar'}</CButton></div></CTableDataCell></CTableRow>)}</CTableBody></CTable>
+    {mode === 'list' ? <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Acciones</CTableHeaderCell><CTableHeaderCell>Usuario</CTableHeaderCell><CTableHeaderCell>Nombre</CTableHeaderCell><CTableHeaderCell>Rol</CTableHeaderCell><CTableHeaderCell>Estado</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{users.map(user => <CTableRow key={user.id}><CTableDataCell><RowActionsMenu itemLabel={`usuario ${user.username}`} actions={[
+      { label: 'Editar', onClick: () => openEdit(user) },
+      { label: user.enabled ? 'Deshabilitar' : 'Habilitar', onClick: () => void toggleEnabled(user), tone: user.enabled ? 'danger' : undefined },
+    ]} /></CTableDataCell><CTableDataCell>{user.username}</CTableDataCell><CTableDataCell>{user.displayName}</CTableDataCell><CTableDataCell>{user.roles.includes('ROOT') ? 'ROOT' : 'MEDICO'}</CTableDataCell><CTableDataCell>{user.enabled ? 'Activo' : 'Deshabilitado'}</CTableDataCell></CTableRow>)}</CTableBody></CTable>
       : <CForm key={editing?.id ?? 'new'} className="crud-form" onSubmit={event => void save(event)}>
         <div className="crud-form-intro"><h2>Datos del usuario</h2><p>{editing ? 'Actualizá el nombre visible, el rol o el estado.' : 'La contraseña inicial es temporal: Keycloak obliga a cambiarla en el primer acceso.'}</p></div>
         <div className="crud-field-grid">

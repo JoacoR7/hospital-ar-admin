@@ -109,8 +109,17 @@ a { text-decoration: none; }
 .crud-field-grid .form-label { margin-bottom: .4rem; color: var(--navy); font-size: .85rem; font-weight: 650; }
 .crud-field-help { display: block; margin-top: .4rem; color: var(--muted); }
 .crud-form-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .7rem; margin-top: 1.6rem; padding-top: 1.3rem; border-top: 1px solid var(--line); }
-.crud-row-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
-.crud-row-actions .btn { white-space: nowrap; }
+.crud-actions-toggle { min-height: 34px; padding: .35rem .7rem; border: 1px solid #cbdde5; border-radius: 9px; color: var(--navy); background: #f8fbfc; font-weight: 650; white-space: nowrap; }
+.crud-actions-toggle:hover, .crud-actions-toggle.show { color: var(--navy); border-color: #9fbfc8; background: var(--sky); }
+.crud-actions-toggle:focus-visible { outline: 3px solid rgba(22,166,161,.35); outline-offset: 2px; }
+.crud-actions-menu { min-width: 170px; padding: .35rem; border: 1px solid var(--line); border-radius: 11px; box-shadow: 0 12px 30px rgba(17,45,65,.17); z-index: 1080; }
+.crud-actions-menu .dropdown-item { padding: .55rem .7rem; border-radius: 7px; color: var(--navy); font-size: .85rem; }
+.crud-actions-menu .dropdown-item:hover, .crud-actions-menu .dropdown-item:focus { color: var(--navy); background: var(--sky); }
+.crud-actions-menu .crud-actions-item--danger { color: #a3353b; }
+.crud-actions-menu .crud-actions-item--danger:hover, .crud-actions-menu .crud-actions-item--danger:focus { color: #a3353b; background: #fff0f1; }
+.crud-actions-menu .crud-actions-item--warning { color: #8a5a15; }
+.crud-actions-menu .crud-actions-item--warning:hover, .crud-actions-menu .crud-actions-item--warning:focus { color: #8a5a15; background: #fff7e8; }
+.crud-card .table > :is(thead, tbody) > tr > :first-child { width: 1%; white-space: nowrap; }
 .content-container form { padding: 1rem; background: #f7fafc; border: 1px solid var(--line); border-radius: 14px; }
 .form-control, .form-select { min-height: 42px; border-color: #d7e3ea; border-radius: 10px; }
 .form-control:focus, .form-select:focus { border-color: var(--teal); box-shadow: 0 0 0 .2rem rgba(22,166,161,.13); }
