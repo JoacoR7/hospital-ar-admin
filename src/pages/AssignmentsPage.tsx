@@ -1,4 +1,4 @@
-import { CForm, CFormLabel, CFormSelect, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
+import { CBadge, CForm, CFormLabel, CFormSelect, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
 import { FormEvent, useCallback, useEffect, useState } from 'react'
 import { CrudFormActions, CrudView, type CrudMode } from '../components/CrudView'
 import { RowActionsMenu } from '../components/RowActionsMenu'
@@ -22,7 +22,7 @@ export function AssignmentsPage() {
       const histories = await Promise.all(bedPage.content.map(bed => request<Assignment[]>(`/beds/${bed.id}/assignments`)))
       setBeds(bedPage.content)
       setPatients(patientPage.content)
-      setAssignments(histories.flat().filter(assignment => !assignment.endedAt))
+      setAssignments(histories.flat().sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt)))
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'No fue posible cargar asignaciones') }
   }, [request])
   useEffect(() => { void load() }, [load])
@@ -54,13 +54,25 @@ export function AssignmentsPage() {
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'No fue posible finalizar') }
   }
 
-  const occupiedBeds = new Set(assignments.map(value => value.bedId))
-  const assignedPatients = new Set(assignments.map(value => value.patientId))
+  const activeAssignments = assignments.filter(value => !value.endedAt)
+  const occupiedBeds = new Set(activeAssignments.map(value => value.bedId))
+  const assignedPatients = new Set(activeAssignments.map(value => value.patientId))
   const availableBeds = beds.filter(bed => bed.status === 'AVAILABLE' && !occupiedBeds.has(bed.id))
   const availablePatients = patients.filter(patient => !assignedPatients.has(patient.id))
 
-  return <CrudView title="Asignaciones" singular="asignación" mode={mode} onCreate={() => { setError(''); setMode('create') }} onBack={() => { setError(''); setMode('list') }} description={mode === 'list' ? 'Vinculá pacientes con camas disponibles.' : undefined} error={error}>
-    {mode === 'list' ? <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Acciones</CTableHeaderCell><CTableHeaderCell>Cama</CTableHeaderCell><CTableHeaderCell>Paciente</CTableHeaderCell><CTableHeaderCell>Desde</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{assignments.map(assignment => { const bed = beds.find(value => value.id === assignment.bedId); const patient = patients.find(value => value.id === assignment.patientId); return <CTableRow key={assignment.id}><CTableDataCell><RowActionsMenu itemLabel={`asignación de ${patient?.givenName ?? 'paciente'} a ${bed?.visibleCode ?? 'cama'}`} actions={[{ label: 'Finalizar', onClick: () => void end(assignment), tone: 'danger' }]} /></CTableDataCell><CTableDataCell>{bed?.visibleCode}</CTableDataCell><CTableDataCell>{patient?.givenName} {patient?.familyName}</CTableDataCell><CTableDataCell>{new Date(assignment.startedAt).toLocaleString()}</CTableDataCell></CTableRow> })}</CTableBody></CTable>
+  return <CrudView title="Asignaciones" singular="asignación" mode={mode} onCreate={() => { setError(''); setMode('create') }} onBack={() => { setError(''); setMode('list') }} description={mode === 'list' ? 'Consultá las asignaciones activas y finalizadas.' : undefined} error={error}>
+    {mode === 'list' ? <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Acciones</CTableHeaderCell><CTableHeaderCell>Cama</CTableHeaderCell><CTableHeaderCell>Paciente</CTableHeaderCell><CTableHeaderCell>Estado</CTableHeaderCell><CTableHeaderCell>Desde</CTableHeaderCell><CTableHeaderCell>Hasta</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{assignments.map(assignment => {
+      const bed = beds.find(value => value.id === assignment.bedId)
+      const patient = patients.find(value => value.id === assignment.patientId)
+      return <CTableRow key={assignment.id}>
+        <CTableDataCell>{!assignment.endedAt ? <RowActionsMenu itemLabel={`asignación de ${patient?.givenName ?? 'paciente'} a ${bed?.visibleCode ?? 'cama'}`} actions={[{ label: 'Finalizar', onClick: () => void end(assignment), tone: 'warning' }]} /> : '—'}</CTableDataCell>
+        <CTableDataCell>{bed?.visibleCode ?? 'Cama no disponible'}</CTableDataCell>
+        <CTableDataCell>{patient ? `${patient.givenName} ${patient.familyName}` : 'Paciente no disponible'}</CTableDataCell>
+        <CTableDataCell><CBadge color={assignment.endedAt ? 'secondary' : 'success'}>{assignment.endedAt ? 'Finalizada' : 'Activa'}</CBadge></CTableDataCell>
+        <CTableDataCell>{new Date(assignment.startedAt).toLocaleString()}</CTableDataCell>
+        <CTableDataCell>{assignment.endedAt ? new Date(assignment.endedAt).toLocaleString() : '—'}</CTableDataCell>
+      </CTableRow>
+    })}</CTableBody></CTable>
       : <CForm className="crud-form" onSubmit={event => void assign(event)}>
         <div className="crud-form-intro"><h2>Datos de la asignación</h2><p>Elegí una cama disponible y un paciente sin asignación activa.</p></div>
         <div className="crud-field-grid">
