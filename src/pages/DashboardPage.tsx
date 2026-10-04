@@ -4,23 +4,21 @@ import type { Me } from '../types'
 export function DashboardPage({ me }: { me: Me }) {
   const modules = [
     { to: '/beds', icon: 'CA', title: 'Camas', text: 'Estado, ubicación y códigos QR', tone: 'teal' },
-    { to: '/patients', icon: 'PA', title: 'Pacientes', text: 'Historias clínicas ficticias', tone: 'blue' },
+    { to: '/patients', icon: 'PA', title: 'Pacientes', text: 'Historias clínicas', tone: 'blue' },
     { to: '/assignments', icon: 'AS', title: 'Asignaciones', text: 'Vinculá pacientes y camas', tone: 'violet' },
-    { to: '/scan', icon: 'QR', title: 'Escaneo QR', text: 'Probá una consulta desde la web', tone: 'coral' },
+    { to: '/scan', icon: 'QR', title: 'Escaneo QR', text: 'Consultá información desde la web', tone: 'coral' },
   ]
 
   return <div className="dashboard">
     <section className="welcome-hero">
       <div>
-        <p className="eyebrow eyebrow--light">Hospital AR · entorno local</p>
-        <h1>Todo listo para tu demostración</h1>
+        <p className="eyebrow eyebrow--light">Hospital AR · gestión clínica</p>
+        <h1>Gestioná tu espacio clínico</h1>
         <p>Administrá camas, pacientes y asignaciones desde un único lugar. El celular consulta esta misma información al escanear el QR.</p>
         <div className="hero-tags"><span>{me.roles.join(' · ')}</span><span>{me.permissions.length} permisos activos</span></div>
       </div>
       <div className="hero-visual" aria-hidden="true"><div className="pulse-ring"><span>AR</span></div><i /><i /></div>
     </section>
-
-    <div className="demo-notice"><span aria-hidden="true">i</span><div><strong>Entorno académico</strong><p>Usá únicamente información ficticia durante las pruebas.</p></div></div>
 
     <section>
       <div className="section-heading"><div><p className="eyebrow">Accesos rápidos</p><h2>¿Qué querés hacer?</h2></div><span className="section-caption">Sesión: {me.username}</span></div>
@@ -31,9 +29,9 @@ export function DashboardPage({ me }: { me: Me }) {
     </section>
 
     <section className="info-strip">
-      <div><span className="info-icon">✓</span><div><strong>API conectada</strong><small>Backend local en funcionamiento</small></div></div>
-      <div><span className="info-icon">⌁</span><div><strong>Red privada</strong><small>Preparada para conectar el celular</small></div></div>
-      <div><span className="info-icon">◈</span><div><strong>Datos protegidos</strong><small>Contenido ficticio de demostración</small></div></div>
+      <div><span className="info-icon">✓</span><div><strong>API conectada</strong><small>Servicio disponible</small></div></div>
+      <div><span className="info-icon">⌁</span><div><strong>Consulta QR</strong><small>Información disponible al escanear el QR</small></div></div>
+      <div><span className="info-icon">◈</span><div><strong>Gestión centralizada</strong><small>Camas, pacientes y asignaciones</small></div></div>
     </section>
   </div>
 }
