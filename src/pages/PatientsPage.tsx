@@ -1,9 +1,11 @@
 import { CForm, CFormInput, CFormLabel, CFormTextarea, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
 import { FormEvent, useCallback, useEffect, useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import { CrudFormActions, CrudView, type CrudMode } from '../components/CrudView'
 import { RowActionsMenu } from '../components/RowActionsMenu'
 import { useApi } from '../services/api'
-import type { Page, Patient } from '../types'
+import type { Me, Page, Patient } from '../types'
+import { isRoot } from '../authorization'
 
 const clinicalLists = [
   { name: 'conditions', label: 'Patologías de base', field: 'baseConditions' },
@@ -22,6 +24,8 @@ const vitalFields = [
 ] as const
 
 export function PatientsPage() {
+  const { me } = useOutletContext<{ me: Me }>()
+  const root = isRoot(me)
   const { request } = useApi()
   const [patients, setPatients] = useState<Patient[]>([])
   const [error, setError] = useState('')
@@ -57,8 +61,20 @@ export function PatientsPage() {
     finally { setBusy(false) }
   }
 
+  async function deletePatient(patient: Patient) {
+    if (!confirm(`¿Eliminar a ${patient.givenName} ${patient.familyName}? Dejará de aparecer en el panel.`)) return
+    try {
+      setError('')
+      await request<void>(`/patients/${patient.id}?version=${patient.version}`, { method: 'DELETE' })
+      await load()
+    } catch (failure) { setError(failure instanceof Error ? failure.message : 'No fue posible eliminar el paciente') }
+  }
+
   return <CrudView title="Pacientes" singular="paciente" mode={mode} onCreate={openCreate} onBack={backToList} description={mode === 'list' ? 'Consultá y administrá los datos clínicos.' : undefined} error={error}>
-    {mode === 'list' ? <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Acciones</CTableHeaderCell><CTableHeaderCell>Documento</CTableHeaderCell><CTableHeaderCell>Paciente</CTableHeaderCell><CTableHeaderCell>Motivo</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{patients.map(patient => <CTableRow key={patient.id}><CTableDataCell><RowActionsMenu itemLabel={`paciente ${patient.givenName} ${patient.familyName}`} actions={[{ label: 'Editar', onClick: () => openEdit(patient) }]} /></CTableDataCell><CTableDataCell>{patient.fictionalDocument}</CTableDataCell><CTableDataCell>{patient.givenName} {patient.familyName}</CTableDataCell><CTableDataCell>{patient.admissionReason}</CTableDataCell></CTableRow>)}</CTableBody></CTable>
+    {mode === 'list' ? <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Acciones</CTableHeaderCell><CTableHeaderCell>Documento</CTableHeaderCell><CTableHeaderCell>Paciente</CTableHeaderCell><CTableHeaderCell>Motivo</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{patients.map(patient => <CTableRow key={patient.id}><CTableDataCell><RowActionsMenu itemLabel={`paciente ${patient.givenName} ${patient.familyName}`} actions={[
+      { label: 'Editar', onClick: () => openEdit(patient) },
+      ...(root ? [{ label: 'Eliminar', onClick: () => void deletePatient(patient), tone: 'danger' as const }] : []),
+    ]} /></CTableDataCell><CTableDataCell>{patient.fictionalDocument}</CTableDataCell><CTableDataCell>{patient.givenName} {patient.familyName}</CTableDataCell><CTableDataCell>{patient.admissionReason}</CTableDataCell></CTableRow>)}</CTableBody></CTable>
       : <CForm key={editing?.id ?? 'new'} className="crud-form" onSubmit={event => void save(event)}>
         <section className="crud-form-section"><div className="crud-form-intro"><h2>Datos personales</h2><p>Completá la información de identificación del paciente.</p></div><div className="crud-field-grid">
           <div><CFormLabel htmlFor="patient-document">Documento</CFormLabel><CFormInput id="patient-document" name="document" required maxLength={40} defaultValue={editing?.fictionalDocument} /></div>

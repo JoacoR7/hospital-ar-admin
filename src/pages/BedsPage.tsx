@@ -52,12 +52,22 @@ export function BedsPage() {
     catch (failure) { setError(failure instanceof Error ? failure.message : 'No fue posible descargar el QR') }
   }
 
+  async function deleteBed(bed: Bed) {
+    if (!confirm(`¿Eliminar la cama ${bed.visibleCode}? Dejará de aparecer en el panel y su QR dejará de funcionar.`)) return
+    try {
+      setError('')
+      await request<void>(`/beds/${bed.id}?version=${bed.version}`, { method: 'DELETE' })
+      await load()
+    } catch (failure) { setError(failure instanceof Error ? failure.message : 'No fue posible eliminar la cama') }
+  }
+
   return <CrudView title="Camas" singular="cama" mode={mode} onCreate={root ? openCreate : undefined} onBack={backToList} description={mode === 'list' ? 'Gestioná la ubicación, el estado y los códigos QR de las camas.' : undefined} error={error}>
     {mode === 'list' ? <CTable responsive striped><CTableHead><CTableRow><CTableHeaderCell>Acciones</CTableHeaderCell><CTableHeaderCell>Código</CTableHeaderCell><CTableHeaderCell>Ubicación</CTableHeaderCell><CTableHeaderCell>Estado</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{beds.map(bed => <CTableRow key={bed.id}><CTableDataCell><RowActionsMenu itemLabel={`cama ${bed.visibleCode}`} actions={[
       { label: 'Descargar QR', onClick: () => void downloadQr(bed) },
       ...(root ? [
         { label: 'Editar', onClick: () => openEdit(bed) },
         { label: 'Rotar QR', onClick: () => void rotate(bed.id), tone: 'warning' as const },
+        { label: 'Eliminar', onClick: () => void deleteBed(bed), tone: 'danger' as const },
       ] : []),
     ]} /></CTableDataCell><CTableDataCell>{bed.visibleCode}</CTableDataCell><CTableDataCell>{bed.sector} / {bed.room}</CTableDataCell><CTableDataCell>{bed.status}</CTableDataCell></CTableRow>)}</CTableBody></CTable>
       : root && <CForm key={editing?.id ?? 'new'} className="crud-form" onSubmit={event => void save(event)}>

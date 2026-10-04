@@ -1,11 +1,15 @@
 import { CBadge, CForm, CFormLabel, CFormSelect, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
 import { FormEvent, useCallback, useEffect, useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import { CrudFormActions, CrudView, type CrudMode } from '../components/CrudView'
 import { RowActionsMenu } from '../components/RowActionsMenu'
 import { useApi } from '../services/api'
-import type { Assignment, Bed, Page, Patient } from '../types'
+import type { Assignment, Bed, Me, Page, Patient } from '../types'
+import { isRoot } from '../authorization'
 
 export function AssignmentsPage() {
+  const { me } = useOutletContext<{ me: Me }>()
+  const root = isRoot(me)
   const { request } = useApi()
   const [beds, setBeds] = useState<Bed[]>([])
   const [patients, setPatients] = useState<Patient[]>([])
@@ -54,6 +58,15 @@ export function AssignmentsPage() {
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'No fue posible finalizar') }
   }
 
+  async function deleteAssignment(assignment: Assignment) {
+    if (!confirm('¿Eliminar esta asignación? La cama quedará disponible y la asignación dejará de aparecer.')) return
+    try {
+      setError('')
+      await request<void>(`/bed-assignments/${assignment.id}?version=${assignment.version}`, { method: 'DELETE' })
+      await load()
+    } catch (failure) { setError(failure instanceof Error ? failure.message : 'No fue posible eliminar la asignación') }
+  }
+
   const activeAssignments = assignments.filter(value => !value.endedAt)
   const occupiedBeds = new Set(activeAssignments.map(value => value.bedId))
   const assignedPatients = new Set(activeAssignments.map(value => value.patientId))
@@ -65,7 +78,10 @@ export function AssignmentsPage() {
       const bed = beds.find(value => value.id === assignment.bedId)
       const patient = patients.find(value => value.id === assignment.patientId)
       return <CTableRow key={assignment.id}>
-        <CTableDataCell>{!assignment.endedAt ? <RowActionsMenu itemLabel={`asignación de ${patient?.givenName ?? 'paciente'} a ${bed?.visibleCode ?? 'cama'}`} actions={[{ label: 'Finalizar', onClick: () => void end(assignment), tone: 'warning' }]} /> : '—'}</CTableDataCell>
+        <CTableDataCell>{!assignment.endedAt || root ? <RowActionsMenu itemLabel={`asignación de ${patient?.givenName ?? 'paciente'} a ${bed?.visibleCode ?? 'cama'}`} actions={[
+          ...(!assignment.endedAt ? [{ label: 'Finalizar', onClick: () => void end(assignment), tone: 'warning' as const }] : []),
+          ...(root ? [{ label: 'Eliminar', onClick: () => void deleteAssignment(assignment), tone: 'danger' as const }] : []),
+        ]} /> : '—'}</CTableDataCell>
         <CTableDataCell>{bed?.visibleCode ?? 'Cama no disponible'}</CTableDataCell>
         <CTableDataCell>{patient ? `${patient.givenName} ${patient.familyName}` : 'Paciente no disponible'}</CTableDataCell>
         <CTableDataCell><CBadge color={assignment.endedAt ? 'secondary' : 'success'}>{assignment.endedAt ? 'Finalizada' : 'Activa'}</CBadge></CTableDataCell>

@@ -1,11 +1,13 @@
 import { CCard, CCardBody, CForm, CFormInput, CFormLabel, CFormSelect, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
 import { FormEvent, useCallback, useEffect, useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import { CrudFormActions, CrudView, type CrudMode } from '../components/CrudView'
 import { RowActionsMenu } from '../components/RowActionsMenu'
 import { useApi } from '../services/api'
-import type { Page, UserAccount } from '../types'
+import type { Me, Page, UserAccount } from '../types'
 
 export function UsersPage() {
+  const { me } = useOutletContext<{ me: Me }>()
   const { request } = useApi()
   const [users, setUsers] = useState<UserAccount[]>([])
   const [error, setError] = useState('')
@@ -54,10 +56,20 @@ export function UsersPage() {
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'No fue posible actualizar el usuario') }
   }
 
+  async function deleteUser(user: UserAccount) {
+    if (!confirm(`¿Eliminar al usuario ${user.username}? Se deshabilitará su acceso y dejará de aparecer en la lista.`)) return
+    try {
+      setError('')
+      await request<void>(`/users/${user.id}?version=${user.version}`, { method: 'DELETE' })
+      await load()
+    } catch (failure) { setError(failure instanceof Error ? failure.message : 'No fue posible eliminar el usuario') }
+  }
+
   return <CrudView title="Usuarios" singular="usuario" mode={mode} onCreate={openCreate} onBack={backToList} description={mode === 'list' ? 'Administrá los accesos y roles del equipo.' : undefined} error={error}>
     {mode === 'list' ? <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Acciones</CTableHeaderCell><CTableHeaderCell>Usuario</CTableHeaderCell><CTableHeaderCell>Nombre</CTableHeaderCell><CTableHeaderCell>Rol</CTableHeaderCell><CTableHeaderCell>Estado</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{users.map(user => <CTableRow key={user.id}><CTableDataCell><RowActionsMenu itemLabel={`usuario ${user.username}`} actions={[
       { label: 'Editar', onClick: () => openEdit(user) },
       { label: user.enabled ? 'Deshabilitar' : 'Habilitar', onClick: () => void toggleEnabled(user), tone: user.enabled ? 'danger' : undefined },
+      ...(user.id !== me.userId ? [{ label: 'Eliminar', onClick: () => void deleteUser(user), tone: 'danger' as const }] : []),
     ]} /></CTableDataCell><CTableDataCell>{user.username}</CTableDataCell><CTableDataCell>{user.displayName}</CTableDataCell><CTableDataCell>{user.roles.includes('ROOT') ? 'ROOT' : 'MEDICO'}</CTableDataCell><CTableDataCell>{user.enabled ? 'Activo' : 'Deshabilitado'}</CTableDataCell></CTableRow>)}</CTableBody></CTable>
       : <CForm key={editing?.id ?? 'new'} className="crud-form" onSubmit={event => void save(event)}>
         <div className="crud-form-intro"><h2>Datos del usuario</h2><p>{editing ? 'Actualizá el nombre visible, el rol o el estado.' : 'La contraseña inicial es temporal: Keycloak obliga a cambiarla en el primer acceso.'}</p></div>
