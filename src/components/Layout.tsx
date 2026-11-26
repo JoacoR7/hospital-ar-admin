@@ -1,44 +1,38 @@
-import { CButton, CContainer } from '@coreui/react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { CButton } from '@coreui/react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import type { Me } from '../types'
 import { isRoot } from '../authorization'
+import { Icon, type IconName } from './Icon'
 
 export function Layout({ me }: { me: Me }) {
   const { logout } = useAuth()
+  const { pathname } = useLocation()
   const root = isRoot(me)
-  const links = [
-    { to: '/', label: 'Inicio', icon: 'IN', end: true },
-    { to: '/beds', label: 'Camas', icon: 'CA' },
-    { to: '/patients', label: 'Pacientes', icon: 'PA' },
-    { to: '/assignments', label: 'Asignaciones', icon: 'AS' },
-    { to: '/scan', label: 'Escaneo QR', icon: 'QR' },
-    ...(root ? [{ to: '/users', label: 'Usuarios', icon: 'US' }, { to: '/audit', label: 'Auditoría', icon: 'AU' }] : []),
+  const local = import.meta.env.VITE_LOCAL_MODE !== 'false'
+  const links: { to: string; label: string; icon: IconName; end?: boolean }[] = [
+    { to: '/', label: 'Vista general', icon: 'grid', end: true },
+    { to: '/beds', label: 'Camas', icon: 'bed' },
+    { to: '/patients', label: 'Pacientes', icon: 'patients' },
+    { to: '/assignments', label: 'Asignaciones', icon: 'link' },
+    { to: '/scan', label: 'Consulta QR', icon: 'qr' },
   ]
+  const adminLinks: typeof links = root ? [{ to: '/users', label: 'Usuarios', icon: 'shield' }, { to: '/audit', label: 'Auditoría', icon: 'audit' }] : []
+  const activeLabel = [...links, ...adminLinks].find(link => link.to === pathname)?.label ?? 'Vista general'
+  const initials = me.displayName.split(/\s+/).filter(Boolean).slice(0, 2).map(name => name[0]).join('').toUpperCase()
+  const renderLink = (link: typeof links[number]) => <NavLink key={link.to} to={link.to} end={link.end} className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}><Icon name={link.icon} /><span>{link.label}</span><Icon name="chevron" size={14} /></NavLink>
 
   return <div className="app-shell">
+    <a className="skip-link" href="#main-content">Ir al contenido</a>
     <aside className="sidebar">
-      <div className="brand">
-        <div className="brand-mark" aria-hidden="true">H+</div>
-        <div><strong>Hospital AR</strong><span>Gestión clínica</span></div>
-      </div>
-      <nav className="sidebar-nav" aria-label="Navegación principal">
-        {links.map(link => <NavLink key={link.to} to={link.to} end={link.end} className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}>
-          <span className="nav-icon" aria-hidden="true">{link.icon}</span><span>{link.label}</span>
-        </NavLink>)}
-      </nav>
-      <div className="sidebar-note"><span className="status-dot" /> Entorno local</div>
+      <Link to="/" className="brand" aria-label="Hospital AR, inicio"><div className="brand-mark" aria-hidden="true"><Icon name="plus" size={27} /></div><div><strong>Hospital<span>AR</span></strong><small>Gestión clínica conectada</small></div></Link>
+      <nav className="sidebar-nav" aria-label="Navegación principal"><p className="nav-section-label">Principal</p>{links.map(renderLink)}{root && <><p className="nav-section-label nav-section-label--admin">Administración</p>{adminLinks.map(renderLink)}</>}</nav>
+      <div className="sidebar-bottom"><div className="sidebar-feature"><span className="feature-icon"><Icon name="qr" size={23} /></span><strong>Del QR a la información</strong><p>Conectá la gestión con la experiencia en realidad aumentada.</p><Link to="/scan">Consultar un código <Icon name="arrow" size={16} /></Link></div><div className="sidebar-note"><span className="status-dot" /><span>Espacio de trabajo</span><span className="version-label">v0.1</span></div></div>
     </aside>
     <div className="app-content">
-      <header className="topbar">
-        <div><p className="eyebrow">Panel administrativo</p><strong>Bienvenido, {me.displayName}</strong></div>
-        <div className="user-area">
-          <div className="avatar" aria-hidden="true">{me.displayName.slice(0, 1).toUpperCase()}</div>
-          <div className="user-copy"><strong>{me.displayName}</strong><span>{me.roles.join(' · ')}</span></div>
-          <CButton className="logout-button" size="sm" onClick={() => void logout()}>Salir</CButton>
-        </div>
-      </header>
-      <CContainer fluid className="content-container"><Outlet context={{ me }} /></CContainer>
+      <header className="topbar"><div className="breadcrumbs"><span>Espacio de trabajo</span><Icon name="chevron" size={13} /><strong>{activeLabel}</strong></div><div className="user-area"><span className="session-badge"><span className="status-dot" />Sesión activa</span><div className="user-divider" /><div className="avatar" aria-hidden="true">{initials}</div><div className="user-copy"><strong>{me.displayName}</strong><span>{root ? 'Administrador' : 'Profesional médico'}</span></div>{!local && <CButton className="logout-button" size="sm" title="Cerrar sesión" onClick={() => void logout()}><Icon name="logout" size={17} /><span>Salir</span></CButton>}</div></header>
+      <main id="main-content" className="content-container" tabIndex={-1}><Outlet context={{ me }} /></main>
+      <footer className="app-footer"><span>Hospital AR <span className="footer-separator">/</span> Gestión clínica conectada</span></footer>
     </div>
   </div>
 }
