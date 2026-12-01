@@ -8,6 +8,7 @@ export function useApi() {
   const authenticatedFetch = useCallback(async function authenticatedFetch(path: string, init: RequestInit = {}) {
     const token = await freshToken()
     const response = await fetch(`${baseUrl}${path}`, {
+      cache: 'no-store',
       ...init,
       headers: { Authorization: `Bearer ${token}`, ...init.headers },
     })
@@ -27,13 +28,20 @@ export function useApi() {
     return response.json() as Promise<T>
   }, [authenticatedFetch])
   const download = useCallback(async function download(path: string, filename: string) {
-    const response = await authenticatedFetch(path, { headers: { Accept: 'image/svg+xml' } })
+    const response = await authenticatedFetch(path, { headers: { Accept: '*/*' } })
     const objectUrl = URL.createObjectURL(await response.blob())
     const anchor = document.createElement('a')
     anchor.href = objectUrl
     anchor.download = filename
     anchor.click()
-    URL.revokeObjectURL(objectUrl)
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
   }, [authenticatedFetch])
-  return { request, download }
+  const upload = useCallback(async function upload<T>(path: string, data: FormData): Promise<T> {
+    const response = await authenticatedFetch(path, { method: 'POST', body: data })
+    return response.json() as Promise<T>
+  }, [authenticatedFetch])
+  const file = useCallback(async function file(path: string): Promise<Blob> {
+    return (await authenticatedFetch(path, { headers: { Accept: '*/*' } })).blob()
+  }, [authenticatedFetch])
+  return { request, download, upload, file }
 }

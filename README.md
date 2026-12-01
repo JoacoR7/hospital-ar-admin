@@ -2,7 +2,13 @@
 
 Panel administrativo de Hospital AR desarrollado con React, TypeScript, Vite y CoreUI. Incluye autenticación OIDC con PKCE y pantallas para camas, pacientes, asignaciones, usuarios y auditoría.
 
-## Desarrollo local
+## Historia clínica y archivos
+
+En **Pacientes**, pulsar **Historia y archivos**. La ficha permite agregar entradas fechadas, cargar PDF/JPG/PNG/TXT de hasta 10 MB, clasificarlos como estudio, historia clínica u otro archivo, previsualizarlos y descargarlos. También se puede acceder desde el resultado de una consulta QR.
+
+**Descargar PDF** exporta los datos clínicos y todas las entradas de la historia. **Compartir PDF** abre la función de compartir del navegador cuando admite archivos; si no está disponible, descarga el PDF para adjuntarlo desde otra aplicación. No crea un enlace público ni envía automáticamente el documento a un destinatario.
+
+## Desarrollo
 
 El modo local viene habilitado por defecto y entra directamente como `local.root`; no necesita Keycloak.
 

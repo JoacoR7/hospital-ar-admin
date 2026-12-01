@@ -6,3 +6,7 @@ export interface Patient { id: string; fictionalDocument: string; givenName: str
 export interface AuditEvent { id: string; occurredAt: string; actorUsername: string; action: string; entityType: string; entityId?: string; outcome: string; correlationId: string }
 export interface UserAccount { id: string; username: string; displayName: string; enabled: boolean; roles: Role[]; version: number }
 export interface Assignment { id: string; bedId: string; patientId: string; startedAt: string; endedAt?: string; endReason?: string; version: number }
+export type DocumentCategory = 'STUDY' | 'CLINICAL_HISTORY' | 'OTHER'
+export interface PatientDocument { id: string; fileName: string; mediaType: string; sizeBytes: number; category: DocumentCategory; description: string; createdAt: string; uploadedByName: string }
+export interface HistoryEntry { id: string; title: string; body: string; occurredAt: string; authorName: string; createdAt: string }
+export interface ClinicalHistory { patientId: string; displayName: string; fictionalDocument: string; birthDate: string; sex: string; admissionReason: string; baseConditions: string[]; vitalSigns: Record<string,string>; dailyEvolution: string[]; currentTreatment: string[]; indications: string[]; positiveStudies: string[]; clinicalUpdatedAt: string; entries: HistoryEntry[]; documents: PatientDocument[] }

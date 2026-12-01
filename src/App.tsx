@@ -8,6 +8,7 @@ import type { Me } from './types'
 import { DashboardPage } from './pages/DashboardPage'
 import { BedsPage } from './pages/BedsPage'
 import { PatientsPage } from './pages/PatientsPage'
+import { PatientRecordPage } from './pages/PatientRecordPage'
 import { ScanPage } from './pages/ScanPage'
 import { AuditPage, UsersPage } from './pages/AdminPages'
 import { AssignmentsPage } from './pages/AssignmentsPage'
@@ -30,5 +31,5 @@ function AuthenticatedApp() {
   if (error) return <main className="login-screen"><section className="login-card"><p className="eyebrow">No pudimos conectar</p><h1>Backend no disponible</h1><p className="text-danger">{error}</p><small>Comprobá que la aplicación Spring Boot esté ejecutándose en el puerto 8080.</small></section></main>
   if (!me) return <LoadingScreen label="Cargando tu espacio de trabajo" />
   const root = canAccessRootArea(me)
-  return <BrowserRouter><Routes><Route element={<Layout me={me} />}><Route index element={<DashboardPage me={me} />} /><Route path="beds" element={<BedsPage />} /><Route path="patients" element={<PatientsPage />} /><Route path="assignments" element={<AssignmentsPage />} /><Route path="scan" element={<ScanPage />} /><Route path="users" element={root ? <UsersPage /> : <Navigate to="/" />} /><Route path="audit" element={root ? <AuditPage /> : <Navigate to="/" />} /><Route path="*" element={<Navigate to="/" />} /></Route></Routes></BrowserRouter>
+  return <BrowserRouter><Routes><Route element={<Layout me={me} />}><Route index element={<DashboardPage me={me} />} /><Route path="beds" element={<BedsPage />} /><Route path="patients" element={<PatientsPage />} /><Route path="patients/:patientId/record" element={<PatientRecordPage />} /><Route path="assignments" element={<AssignmentsPage />} /><Route path="scan" element={<ScanPage />} /><Route path="users" element={root ? <UsersPage /> : <Navigate to="/" />} /><Route path="audit" element={root ? <AuditPage /> : <Navigate to="/" />} /><Route path="*" element={<Navigate to="/" />} /></Route></Routes></BrowserRouter>
 }
