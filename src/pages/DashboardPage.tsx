@@ -4,6 +4,7 @@ import type { Bed, Me, Page, Patient } from '../types'
 import { useApi } from '../services/api'
 import { Icon, type IconName } from '../components/Icon'
 import { EmptyState, StatusBadge } from '../components/PageHeader'
+import { can } from '../authorization'
 
 export function DashboardPage({ me }: { me: Me }) {
   const { request } = useApi()
@@ -21,6 +22,7 @@ export function DashboardPage({ me }: { me: Me }) {
   }, [request])
   useEffect(() => { void load() }, [load])
 
+  const assigns = can(me, 'ASSIGNMENT_WRITE')
   const beds = overview?.beds ?? []
   const available = beds.filter(bed => bed.status === 'AVAILABLE').length
   const occupied = beds.filter(bed => bed.status === 'OCCUPIED').length
@@ -33,15 +35,15 @@ export function DashboardPage({ me }: { me: Me }) {
     { label: 'Pacientes', value: overview?.patients, icon: 'patients', tone: 'violet', caption: 'Historias clínicas registradas' },
   ]
   const modules: { to: string; icon: IconName; title: string; text: string; tone: string }[] = [
-    { to: '/beds', icon: 'bed', title: 'Gestionar camas', text: 'Ubicaciones, estados y códigos QR', tone: 'teal' },
+    { to: '/beds', icon: 'bed', title: can(me, 'BED_WRITE') ? 'Gestionar camas' : 'Ver camas', text: 'Ubicaciones, estados y códigos QR', tone: 'teal' },
     { to: '/patients', icon: 'patients', title: 'Ver pacientes', text: 'Información y seguimiento clínico', tone: 'blue' },
-    { to: '/assignments', icon: 'link', title: 'Asignar una cama', text: 'Vinculá pacientes y disponibilidad', tone: 'violet' },
+    ...(assigns ? [{ to: '/assignments', icon: 'link' as const, title: 'Asignar una cama', text: 'Vinculá pacientes y disponibilidad', tone: 'violet' }] : []),
     { to: '/scan', icon: 'qr', title: 'Consultar un QR', text: 'Accedé a la información vinculada', tone: 'amber' },
   ]
   return <div className="dashboard">
     <div className="dashboard-heading"><div><p className="eyebrow">Tu espacio de trabajo</p><h1>Vista general</h1><p>Una mirada a lo que pasa en tu hospital.</p></div><span className="date-label"><Icon name="calendar" size={17} />{new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())}</span></div>
     <section className="welcome-grid" aria-label="Bienvenida">
-      <div className="welcome-hero"><div className="hero-copy"><p className="eyebrow"><span className="tiny-line" /> Gestión conectada</p><h2>Más cerca de la información.<br /><em>Más tiempo para cuidar.</em></h2><p>Hola, {me.displayName}. Administrá camas, pacientes y asignaciones desde un mismo lugar.</p><Link to="/assignments" className="button-primary">Gestionar asignaciones <Icon name="arrow" size={17} /></Link></div><div className="hero-art" aria-hidden="true"><div className="art-orbit art-orbit--outer" /><div className="art-orbit art-orbit--inner" /><div className="art-cross"><Icon name="plus" size={60} /></div><div className="art-chip art-chip--heart"><Icon name="activity" size={23} /></div><div className="art-chip art-chip--check"><Icon name="check" size={19} /></div><span className="art-dot" /></div></div>
+      <div className="welcome-hero"><div className="hero-copy"><p className="eyebrow"><span className="tiny-line" /> Gestión conectada</p><h2>Más cerca de la información.<br /><em>Más tiempo para cuidar.</em></h2><p>Hola, {me.displayName}. {assigns ? 'Administrá camas, pacientes y asignaciones desde un mismo lugar.' : 'Consultá camas y pacientes, y registrá los cuidados de enfermería.'}</p><Link to={assigns ? '/assignments' : '/patients'} className="button-primary">{assigns ? 'Gestionar asignaciones' : 'Ver pacientes'} <Icon name="arrow" size={17} /></Link></div><div className="hero-art" aria-hidden="true"><div className="art-orbit art-orbit--outer" /><div className="art-orbit art-orbit--inner" /><div className="art-cross"><Icon name="plus" size={60} /></div><div className="art-chip art-chip--heart"><Icon name="activity" size={23} /></div><div className="art-chip art-chip--check"><Icon name="check" size={19} /></div><span className="art-dot" /></div></div>
       <Link to="/scan" className="scan-promo"><div className="scan-promo-top"><span className="scan-label">HOSPITAL AR</span><Icon name="arrow" size={18} /></div><div className="scan-art" aria-hidden="true"><span /><Icon name="qr" size={63} /><span /></div><div><h3>La información,<br />a un escaneo.</h3><p>Explorá la consulta por código QR <Icon name="arrow" size={15} /></p></div></Link>
     </section>
     {error && <div className="error-notice" role="alert"><Icon name="info" /><span>No pudimos actualizar el resumen. {error}</span><button onClick={() => void load()}>Reintentar</button></div>}
