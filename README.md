@@ -10,7 +10,7 @@ En **Pacientes**, pulsar **Historia y archivos**. La ficha permite agregar entra
 
 ## Desarrollo
 
-El modo local viene habilitado por defecto y entra directamente como `local.root`; no necesita Keycloak.
+El modo local viene habilitado por defecto y no necesita Keycloak: se ingresa con usuario y contraseña del backend local (`root.demo`, `medico.rivas`, `enfermero.luna`; ver el README del backend). La sesión se guarda en la pestaña y termina al cerrar sesión, al cerrar el navegador o al reiniciar el backend. Las pantallas se adaptan al perfil (por ejemplo, enfermería no ve Asignaciones, PDF ni estudios), pero los permisos los aplica el backend.
 
 ```powershell
 npm ci
