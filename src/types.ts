@@ -1,4 +1,4 @@
-export type Role = 'ROOT' | 'MEDICO'
+export type Role = 'ROOT' | 'MEDICO' | 'ENFERMERO'
 export interface Page<T> { content: T[]; totalElements: number; totalPages: number; number: number }
 export interface Me { userId: string; username: string; displayName: string; roles: Role[]; permissions: string[] }
 export interface Bed { id: string; visibleCode: string; sector: string; room: string; status: string; qrVersion: number; qrRotatedAt: string; version: number }
