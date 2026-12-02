@@ -1,8 +1,9 @@
 import { CButton, CCard, CCardBody, CForm, CFormInput, CFormLabel, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
 import { ComponentProps, FormEvent, useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import { useApi } from '../services/api'
-import type { Page, Patient } from '../types'
+import type { Me, Page, Patient } from '../types'
+import { can } from '../authorization'
 import { EmptyState, PageHeader } from '../components/PageHeader'
 import { Icon } from '../components/Icon'
 
@@ -11,6 +12,8 @@ function PatientField({ label, ...props }: ComponentProps<typeof CFormInput> & {
 }
 
 export function PatientsPage() {
+  const { me } = useOutletContext<{ me: Me }>()
+  const writes = can(me, 'PATIENT_WRITE')
   const { request } = useApi()
   const [patients, setPatients] = useState<Patient[]>([])
   const [error, setError] = useState('')
@@ -40,7 +43,7 @@ export function PatientsPage() {
   }
   const filtered = patients.filter(patient => `${patient.givenName} ${patient.familyName} ${patient.fictionalDocument}`.toLocaleLowerCase('es').includes(search.toLocaleLowerCase('es')))
   return <><PageHeader icon="patients" title="Pacientes" description="Información clínica organizada para un mejor seguimiento." />
-    <CCard><CCardBody>{error && <p className="text-danger" role="alert">{error}</p>}<h2 className="form-section-heading">{editing ? `Editar a ${editing.givenName} ${editing.familyName}` : 'Registrar un paciente'}<span>Los campos de identificación y motivo son obligatorios.</span></h2>
+    <CCard><CCardBody>{error && <p className="text-danger" role="alert">{error}</p>}{writes && <><h2 className="form-section-heading">{editing ? `Editar a ${editing.givenName} ${editing.familyName}` : 'Registrar un paciente'}<span>Los campos de identificación y motivo son obligatorios.</span></h2>
       <CForm key={editing?.id ?? 'new'} className="row g-2 mb-4" onSubmit={e => void create(e)}>
         <div className="form-subheading">01 / Identificación</div>
         <PatientField label="Documento" name="document" placeholder="Número de documento" required defaultValue={editing?.fictionalDocument} />
@@ -54,7 +57,7 @@ export function PatientsPage() {
         <PatientField label="Evolución diaria" name="evolution" placeholder="Observación; otra observación" defaultValue={editing?.dailyEvolution.join('; ')} />
         <PatientField label="Tratamiento actual" name="treatment" placeholder="Tratamiento; otro tratamiento" defaultValue={editing?.currentTreatment.join('; ')} />
         <PatientField label="Indicaciones" name="indications" placeholder="Indicación; otra indicación" defaultValue={editing?.indications.join('; ')} />
-        <PatientField label="Estudios positivos" name="studies" placeholder="Estudio; otro estudio" defaultValue={editing?.positiveStudies.join('; ')} />
+        <PatientField label="Estudios positivos" name="studies" placeholder="Estudio; otro estudio" defaultValue={editing?.positiveStudies?.join('; ')} />
         <div className="form-subheading">03 / Signos vitales</div>
         <PatientField label="Frecuencia cardíaca" name="heartRate" placeholder="Ej. 78 lpm" defaultValue={editing?.vitalSigns.heartRate} />
         <PatientField label="Tensión arterial" name="bloodPressure" placeholder="Ej. 120/80 mmHg" defaultValue={editing?.vitalSigns.bloodPressure} />
@@ -62,8 +65,8 @@ export function PatientsPage() {
         <PatientField label="Saturación de oxígeno" name="oxygenSaturation" placeholder="Ej. 98 %" defaultValue={editing?.vitalSigns.oxygenSaturation} />
         <PatientField label="Frecuencia respiratoria" name="respiratoryRate" placeholder="Ej. 16 rpm" defaultValue={editing?.vitalSigns.respiratoryRate} />
         <div className="col-12 form-actions"><CButton color="primary" type="submit" disabled={saving}>{saving ? 'Guardando…' : editing ? 'Guardar cambios' : 'Crear paciente'}</CButton>{editing && <CButton className="ms-2" color="secondary" type="button" onClick={() => setEditing(undefined)}>Cancelar</CButton>}</div>
-      </CForm>
-      <div className="table-toolbar"><div><h2>Pacientes registrados <span className="count-badge">{patients.length}</span></h2><p>Consultá y actualizá sus datos</p></div><div className="search-field"><Icon name="search" size={16} /><CFormInput aria-label="Buscar pacientes" placeholder="Buscar por nombre o documento" value={search} onChange={event => setSearch(event.target.value)} /></div></div>
-      {loading ? <EmptyState loading text="" /> : error && !patients.length ? <EmptyState text="No pudimos cargar los pacientes" /> : !filtered.length ? <EmptyState text={search ? 'No encontramos pacientes con esa búsqueda' : 'Todavía no hay pacientes registrados'} /> : <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Documento</CTableHeaderCell><CTableHeaderCell>Paciente</CTableHeaderCell><CTableHeaderCell>Motivo de ingreso</CTableHeaderCell><CTableHeaderCell>Acción</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{filtered.map(p => <CTableRow key={p.id}><CTableDataCell>{p.fictionalDocument}</CTableDataCell><CTableDataCell>{p.givenName} {p.familyName}</CTableDataCell><CTableDataCell>{p.admissionReason}</CTableDataCell><CTableDataCell><Link className="btn btn-sm btn-primary me-2" to={`/patients/${p.id}/record`}>Historia y archivos</Link><CButton size="sm" color="primary" variant="outline" onClick={() => { setEditing(p); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Editar paciente</CButton></CTableDataCell></CTableRow>)}</CTableBody></CTable>}
+      </CForm></>}
+      <div className="table-toolbar"><div><h2>Pacientes registrados <span className="count-badge">{patients.length}</span></h2><p>{writes ? 'Consultá y actualizá sus datos' : 'Consultá su ficha y registrá los cuidados'}</p></div><div className="search-field"><Icon name="search" size={16} /><CFormInput aria-label="Buscar pacientes" placeholder="Buscar por nombre o documento" value={search} onChange={event => setSearch(event.target.value)} /></div></div>
+      {loading ? <EmptyState loading text="" /> : error && !patients.length ? <EmptyState text="No pudimos cargar los pacientes" /> : !filtered.length ? <EmptyState text={search ? 'No encontramos pacientes con esa búsqueda' : 'Todavía no hay pacientes registrados'} /> : <CTable striped responsive><CTableHead><CTableRow><CTableHeaderCell>Documento</CTableHeaderCell><CTableHeaderCell>Paciente</CTableHeaderCell><CTableHeaderCell>Motivo de ingreso</CTableHeaderCell><CTableHeaderCell>Acción</CTableHeaderCell></CTableRow></CTableHead><CTableBody>{filtered.map(p => <CTableRow key={p.id}><CTableDataCell>{p.fictionalDocument}</CTableDataCell><CTableDataCell>{p.givenName} {p.familyName}</CTableDataCell><CTableDataCell>{p.admissionReason}</CTableDataCell><CTableDataCell><Link className="btn btn-sm btn-primary me-2" to={`/patients/${p.id}/record`}>{writes ? 'Historia y archivos' : 'Ficha y cuidados'}</Link>{writes && <CButton size="sm" color="primary" variant="outline" onClick={() => { setEditing(p); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Editar paciente</CButton>}</CTableDataCell></CTableRow>)}</CTableBody></CTable>}
     </CCardBody></CCard></>
 }
