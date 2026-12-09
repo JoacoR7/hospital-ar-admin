@@ -6,7 +6,7 @@ import { can, canAccessRootArea } from '../auth/authorization'
 import { AssignmentsPage } from '../features/assignments/AssignmentsPage'
 import { AuditPage } from '../features/audit/AuditPage'
 import { BedsPage } from '../features/beds/BedsPage'
-import { DashboardPage } from '../pages/DashboardPage'
+import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { PatientRecordPage } from '../features/patient-record/PatientRecordPage'
 import { PatientsPage } from '../features/patients/PatientsPage'
 import { ScanPage } from '../features/scan/ScanPage'
@@ -35,7 +35,7 @@ function AppRoutes({ me }: { me: Me }) {
     <BrowserRouter>
       <Routes>
         <Route element={<Layout me={me} />}>
-          <Route index element={<DashboardPage me={me} />} />
+          <Route index element={<DashboardPage />} />
           <Route path="beds" element={<BedsPage />} />
           <Route path="patients" element={<PatientsPage />} />
           <Route path="patients/:patientId/record" element={<PatientRecordPage />} />
