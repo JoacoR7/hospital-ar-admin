@@ -1,7 +1,7 @@
 import { CButton, CCard, CCardBody, CFormInput, CFormLabel, CFormSelect, CFormTextarea, CModal, CModalBody, CModalHeader, CModalTitle } from '@coreui/react'
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
-import { useApi } from '../services/api'
+import { useApi } from '../api/client'
 import type { ClinicalHistory, Me, PatientDocument, DocumentCategory } from '../types'
 import { can } from '../authorization'
 import { PageHeader } from '../shared/components/PageHeader'

@@ -1,6 +1,6 @@
 import { CButton, CCard, CCardBody, CForm, CFormInput, CFormLabel, CFormSelect, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
 import { FormEvent, useCallback, useEffect, useState } from 'react'
-import { useApi } from '../services/api'
+import { useApi } from '../api/client'
 import type { AuditEvent, Page, Role, UserAccount } from '../types'
 import { EmptyState } from '../shared/components/EmptyState'
 import { PageHeader } from '../shared/components/PageHeader'

@@ -1,7 +1,7 @@
 import { CButton, CCard, CCardBody, CForm, CFormInput, CFormLabel, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow } from '@coreui/react'
 import { ComponentProps, FormEvent, useCallback, useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
-import { useApi } from '../services/api'
+import { useApi } from '../api/client'
 import type { Me, Page, Patient } from '../types'
 import { can } from '../authorization'
 import { EmptyState } from '../shared/components/EmptyState'

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Bed, Me, Page, Patient } from '../types'
-import { useApi } from '../services/api'
+import { useApi } from '../api/client'
 import { Icon, type IconName } from '../shared/components/Icon'
 import { EmptyState } from '../shared/components/EmptyState'
 import { StatusBadge } from '../shared/components/StatusBadge'

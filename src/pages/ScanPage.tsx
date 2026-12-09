@@ -1,7 +1,7 @@
 import { CButton, CCard, CCardBody, CFormInput } from '@coreui/react'
 import { FormEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useApi } from '../services/api'
+import { useApi } from '../api/client'
 import type { ScanResult } from '../types'
 import { PageHeader } from '../shared/components/PageHeader'
 import { StatusBadge } from '../shared/components/StatusBadge'
