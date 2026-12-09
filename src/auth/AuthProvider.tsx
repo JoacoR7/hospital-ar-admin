@@ -29,7 +29,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (localMode) {
+      // Se resuelve al montar, igual que la de Keycloak, para que los dos modos pasen por el mismo estado de carga.
       const session = storedSession()
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setAuthenticated(!!session)
       setToken(session?.accessToken)
       setReady(true)

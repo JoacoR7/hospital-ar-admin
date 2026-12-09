@@ -23,6 +23,8 @@ export function useAsync<T>(loader: () => Promise<T>, fallbackError: string) {
     }
   }, [loader, fallbackError])
 
+  // Cargar datos del servidor es justamente sincronizar con un sistema externo: el estado de carga se actualiza al empezar.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void reload() }, [reload])
 
   return { data, error, setError, loading, reload }

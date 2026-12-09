@@ -49,11 +49,15 @@ export function usePatientRecord(patientId: string) {
     setPreview(undefined)
   }, [])
 
+  // Al cambiar de paciente se descarta la ficha anterior y se carga la nueva.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setRecord(undefined)
     setError('')
     closePreview()
     void load()
+    // epoch no apunta al DOM: es un contador, y se quiere incrementar su valor vigente para invalidar la carga en curso.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     return () => { epoch.current++ }
   }, [load, closePreview])
   useEffect(() => () => { if (previewUrl.current) URL.revokeObjectURL(previewUrl.current) }, [])
