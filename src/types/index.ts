@@ -1,0 +1,8 @@
+export type * from './assignment'
+export type * from './audit'
+export type * from './bed'
+export type * from './clinicalHistory'
+export type * from './common'
+export type * from './patient'
+export type * from './qrScan'
+export type * from './user'
