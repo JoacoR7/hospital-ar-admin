@@ -1,16 +1,6 @@
 import Keycloak from 'keycloak-js'
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-
-type AuthState = {
-  ready: boolean
-  authenticated: boolean
-  token?: string
-  localMode: boolean
-  login: () => Promise<void>
-  loginLocal: (username: string, password: string) => Promise<void>
-  logout: () => Promise<void>
-  freshToken: () => Promise<string>
-}
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AuthContext } from './useAuth'
 
 const keycloak = new Keycloak({
   url: import.meta.env.VITE_KEYCLOAK_URL ?? 'http://localhost:8081',
@@ -31,8 +21,6 @@ function storedSession(): LocalSession | undefined {
   sessionStorage.removeItem(sessionKey)
   return undefined
 }
-
-const AuthContext = createContext<AuthState | null>(null)
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false)
@@ -91,10 +79,4 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(() => ({ ready, authenticated, token, localMode, login, loginLocal, logout, freshToken }), [ready, authenticated, token, login, loginLocal, logout, freshToken])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-}
-
-export function useAuth() {
-  const value = useContext(AuthContext)
-  if (!value) throw new Error('AuthProvider ausente')
-  return value
 }

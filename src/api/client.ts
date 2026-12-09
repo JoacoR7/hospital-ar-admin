@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { useAuth } from '../auth/AuthProvider'
+import { useAuth } from '../auth/useAuth'
 import { saveBlob } from '../shared/utils/files'
 
 const baseUrl = import.meta.env.VITE_API_URL ?? '/api/v1'

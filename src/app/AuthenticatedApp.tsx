@@ -1,7 +1,7 @@
 import { CButton } from '@coreui/react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { useProfileApi } from '../api/profile'
-import { useAuth } from '../auth/AuthProvider'
+import { useAuth } from '../auth/useAuth'
 import { can, canAccessRootArea } from '../auth/authorization'
 import { AssignmentsPage } from '../features/assignments/AssignmentsPage'
 import { AuditPage } from '../features/audit/AuditPage'

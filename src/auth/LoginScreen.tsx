@@ -1,7 +1,7 @@
 import { CButton, CFormInput, CFormLabel } from '@coreui/react'
 import { type FormEvent, useState } from 'react'
 import { errorMessage } from '../shared/utils/errors'
-import { useAuth } from './AuthProvider'
+import { useAuth } from './useAuth'
 
 /** Pantalla de inicio de sesión: usuario y contraseña en modo local, o redirección a Keycloak en producción. */
 export function LoginScreen() {

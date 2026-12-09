@@ -1,5 +1,5 @@
 import { AuthenticatedApp } from './app/AuthenticatedApp'
-import { useAuth } from './auth/AuthProvider'
+import { useAuth } from './auth/useAuth'
 import { LoginScreen } from './auth/LoginScreen'
 import { LoadingScreen } from './shared/components/LoadingScreen'
 
