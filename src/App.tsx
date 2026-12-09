@@ -1,8 +1,9 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { CButton, CFormInput, CFormLabel, CSpinner } from '@coreui/react'
+import { CButton, CFormInput, CFormLabel } from '@coreui/react'
 import { useAuth } from './auth/AuthProvider'
 import { Layout } from './components/Layout'
+import { LoadingScreen } from './shared/components/LoadingScreen'
 import { useApi } from './services/api'
 import type { Me } from './types'
 import { DashboardPage } from './pages/DashboardPage'
@@ -38,10 +39,6 @@ function LocalLogin() {
     {error && <p className="text-danger" role="alert">{error}</p>}
     <CButton className="primary-action" type="submit" disabled={busy}>{busy ? 'Ingresando…' : 'Iniciar sesión'}</CButton>
   </form>
-}
-
-function LoadingScreen({ label }: { label: string }) {
-  return <div className="loading-screen"><CSpinner color="info" /><span>{label}</span></div>
 }
 
 function AuthenticatedApp() {

@@ -2,7 +2,8 @@ import { CButton, CCard, CCardBody, CForm, CFormInput, CFormLabel, CFormSelect, 
 import { FormEvent, useCallback, useEffect, useState } from 'react'
 import { useApi } from '../services/api'
 import type { AuditEvent, Page, Role, UserAccount } from '../types'
-import { EmptyState, PageHeader } from '../components/PageHeader'
+import { EmptyState } from '../shared/components/EmptyState'
+import { PageHeader } from '../shared/components/PageHeader'
 import { mainRole, roleLabels } from '../authorization'
 
 const roleOptions = (['MEDICO', 'ENFERMERO', 'ROOT'] as const).map(role => <option key={role} value={role}>{roleLabels[role]}</option>)

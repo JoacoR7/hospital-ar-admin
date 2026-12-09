@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Bed, Me, Page, Patient } from '../types'
 import { useApi } from '../services/api'
-import { Icon, type IconName } from '../components/Icon'
-import { EmptyState, StatusBadge } from '../components/PageHeader'
+import { Icon, type IconName } from '../shared/components/Icon'
+import { EmptyState } from '../shared/components/EmptyState'
+import { StatusBadge } from '../shared/components/StatusBadge'
 import { can } from '../authorization'
 
 export function DashboardPage({ me }: { me: Me }) {

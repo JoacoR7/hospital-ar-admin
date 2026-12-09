@@ -3,8 +3,9 @@ import { FormEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi } from '../services/api'
 import type { ScanResult } from '../types'
-import { PageHeader, StatusBadge } from '../components/PageHeader'
-import { Icon } from '../components/Icon'
+import { PageHeader } from '../shared/components/PageHeader'
+import { StatusBadge } from '../shared/components/StatusBadge'
+import { Icon } from '../shared/components/Icon'
 
 export function ScanPage() {
   const { request } = useApi()

@@ -4,7 +4,7 @@ import { Link, useOutletContext, useParams } from 'react-router-dom'
 import { useApi } from '../services/api'
 import type { ClinicalHistory, Me, PatientDocument, DocumentCategory } from '../types'
 import { can } from '../authorization'
-import { PageHeader } from '../components/PageHeader'
+import { PageHeader } from '../shared/components/PageHeader'
 
 const categories: Record<DocumentCategory,string> = { STUDY: 'Estudio', CLINICAL_HISTORY: 'Historia clínica', OTHER: 'Otro archivo' }
 const date = (value: string) => new Date(value).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour12: false })

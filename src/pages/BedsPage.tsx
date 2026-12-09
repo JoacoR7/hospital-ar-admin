@@ -4,8 +4,10 @@ import { useOutletContext } from 'react-router-dom'
 import { useApi } from '../services/api'
 import type { Bed, Me, Page } from '../types'
 import { isRoot } from '../authorization'
-import { EmptyState, PageHeader, StatusBadge } from '../components/PageHeader'
-import { Icon } from '../components/Icon'
+import { EmptyState } from '../shared/components/EmptyState'
+import { PageHeader } from '../shared/components/PageHeader'
+import { StatusBadge } from '../shared/components/StatusBadge'
+import { Icon } from '../shared/components/Icon'
 
 export function BedsPage() {
   const { me } = useOutletContext<{ me: Me }>()

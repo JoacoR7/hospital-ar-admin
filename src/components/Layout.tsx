@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import type { Me } from '../types'
 import { can, isRoot, mainRole, roleLabels } from '../authorization'
-import { Icon, type IconName } from './Icon'
+import { Icon, type IconName } from '../shared/components/Icon'
 
 export function Layout({ me }: { me: Me }) {
   const { logout } = useAuth()

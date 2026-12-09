@@ -2,7 +2,8 @@ import { CButton, CCard, CCardBody, CForm, CFormLabel, CFormSelect, CTable, CTab
 import { FormEvent, useCallback, useEffect, useState } from 'react'
 import { useApi } from '../services/api'
 import type { Assignment, Bed, Page, Patient } from '../types'
-import { EmptyState, PageHeader } from '../components/PageHeader'
+import { EmptyState } from '../shared/components/EmptyState'
+import { PageHeader } from '../shared/components/PageHeader'
 
 export function AssignmentsPage() {
   const { request } = useApi()

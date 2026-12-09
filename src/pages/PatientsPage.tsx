@@ -4,8 +4,9 @@ import { Link, useOutletContext } from 'react-router-dom'
 import { useApi } from '../services/api'
 import type { Me, Page, Patient } from '../types'
 import { can } from '../authorization'
-import { EmptyState, PageHeader } from '../components/PageHeader'
-import { Icon } from '../components/Icon'
+import { EmptyState } from '../shared/components/EmptyState'
+import { PageHeader } from '../shared/components/PageHeader'
+import { Icon } from '../shared/components/Icon'
 
 function PatientField({ label, ...props }: ComponentProps<typeof CFormInput> & { label: string }) {
   return <div className="col-md-4"><CFormLabel htmlFor={`patient-${props.name}`}>{label}</CFormLabel><CFormInput id={`patient-${props.name}`} {...props} /></div>
