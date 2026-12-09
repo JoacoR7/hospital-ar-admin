@@ -4,7 +4,7 @@ import { useApi } from '../api/client'
 import type { AuditEvent, Page, Role, UserAccount } from '../types'
 import { EmptyState } from '../shared/components/EmptyState'
 import { PageHeader } from '../shared/components/PageHeader'
-import { mainRole, roleLabels } from '../authorization'
+import { mainRole, roleLabels } from '../auth/authorization'
 
 const roleOptions = (['MEDICO', 'ENFERMERO', 'ROOT'] as const).map(role => <option key={role} value={role}>{roleLabels[role]}</option>)
 

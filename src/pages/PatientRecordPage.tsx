@@ -3,7 +3,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
 import { useApi } from '../api/client'
 import type { ClinicalHistory, Me, PatientDocument, DocumentCategory } from '../types'
-import { can } from '../authorization'
+import { can } from '../auth/authorization'
 import { PageHeader } from '../shared/components/PageHeader'
 
 const categories: Record<DocumentCategory,string> = { STUDY: 'Estudio', CLINICAL_HISTORY: 'Historia clínica', OTHER: 'Otro archivo' }

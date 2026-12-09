@@ -5,7 +5,7 @@ import { useApi } from '../api/client'
 import { Icon, type IconName } from '../shared/components/Icon'
 import { EmptyState } from '../shared/components/EmptyState'
 import { StatusBadge } from '../shared/components/StatusBadge'
-import { can } from '../authorization'
+import { can } from '../auth/authorization'
 
 export function DashboardPage({ me }: { me: Me }) {
   const { request } = useApi()

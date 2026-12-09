@@ -3,7 +3,7 @@ import { ComponentProps, FormEvent, useCallback, useEffect, useState } from 'rea
 import { Link, useOutletContext } from 'react-router-dom'
 import { useApi } from '../api/client'
 import type { Me, Page, Patient } from '../types'
-import { can } from '../authorization'
+import { can } from '../auth/authorization'
 import { EmptyState } from '../shared/components/EmptyState'
 import { PageHeader } from '../shared/components/PageHeader'
 import { Icon } from '../shared/components/Icon'

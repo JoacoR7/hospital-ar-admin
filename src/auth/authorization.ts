@@ -1,4 +1,4 @@
-import type { Me, Role } from './types'
+import type { Me, Role } from '../types'
 
 export const roleLabels: Record<Role, string> = { ROOT: 'Administrador', MEDICO: 'Médico', ENFERMERO: 'Enfermero' }
 
