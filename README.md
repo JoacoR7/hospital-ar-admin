@@ -51,7 +51,7 @@ El panel se adapta al perfil de quien inicia sesión y muestra sólo las seccion
 
 | Perfil | Qué puede hacer en el panel |
 |---|---|
-| **Administrador** | Gestiona usuarios, camas, códigos QR y consulta la auditoría. |
+| **Administrador** | Gestiona usuarios, camas y códigos QR, y consulta la auditoría. También puede hacer todo lo que hace un médico. |
 | **Médico** | Gestiona pacientes y asignaciones, ve la ficha completa, escribe en la historia clínica, adjunta estudios y exporta el PDF. |
 | **Enfermero** | Ve los datos generales del paciente, registra signos vitales y notas de enfermería. No ve estudios, asignaciones ni la exportación en PDF. |
 
