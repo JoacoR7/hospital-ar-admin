@@ -60,7 +60,7 @@ export function PatientsPage() {
         <PatientField label="Estudios positivos" name="studies" placeholder="Estudio; otro estudio" defaultValue={editing?.positiveStudies?.join('; ')} />
         <div className="form-subheading">03 / Signos vitales</div>
         <PatientField label="Frecuencia cardíaca" name="heartRate" placeholder="Ej. 78 lpm" defaultValue={editing?.vitalSigns.heartRate} />
-        <PatientField label="Tensión arterial" name="bloodPressure" placeholder="Ej. 120/80 mmHg" defaultValue={editing?.vitalSigns.bloodPressure} />
+        <PatientField label="Presión arterial" name="bloodPressure" placeholder="Ej. 120/80 mmHg" defaultValue={editing?.vitalSigns.bloodPressure} />
         <PatientField label="Temperatura" name="temperature" placeholder="Ej. 36.5 °C" defaultValue={editing?.vitalSigns.temperature} />
         <PatientField label="Saturación de oxígeno" name="oxygenSaturation" placeholder="Ej. 98 %" defaultValue={editing?.vitalSigns.oxygenSaturation} />
         <PatientField label="Frecuencia respiratoria" name="respiratoryRate" placeholder="Ej. 16 rpm" defaultValue={editing?.vitalSigns.respiratoryRate} />
