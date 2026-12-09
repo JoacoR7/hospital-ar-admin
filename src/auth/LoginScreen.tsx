@@ -9,13 +9,19 @@ export function LoginScreen() {
   return (
     <main className="login-screen">
       <section className="login-card">
-        <div className="brand-mark brand-mark--large" aria-hidden="true">H+</div>
+        <div className="brand-mark brand-mark--large" aria-hidden="true">
+          H+
+        </div>
         <p className="eyebrow">Plataforma clínica</p>
         <h1>Hospital AR</h1>
         <p>Administrá la información clínica y la actividad de tu hospital.</p>
-        {auth.localMode
-          ? <LocalLoginForm />
-          : <CButton className="primary-action" onClick={() => void auth.login()}>Iniciar sesión</CButton>}
+        {auth.localMode ? (
+          <LocalLoginForm />
+        ) : (
+          <CButton className="primary-action" onClick={() => void auth.login()}>
+            Iniciar sesión
+          </CButton>
+        )}
       </section>
     </main>
   )
@@ -44,9 +50,22 @@ function LocalLoginForm() {
       <CFormLabel htmlFor="login-username">Usuario</CFormLabel>
       <CFormInput id="login-username" name="username" required maxLength={120} autoComplete="username" autoFocus />
       <CFormLabel htmlFor="login-password">Contraseña</CFormLabel>
-      <CFormInput id="login-password" name="password" type="password" required maxLength={128} autoComplete="current-password" />
-      {error && <p className="text-danger" role="alert">{error}</p>}
-      <CButton className="primary-action" type="submit" disabled={busy}>{busy ? 'Ingresando…' : 'Iniciar sesión'}</CButton>
+      <CFormInput
+        id="login-password"
+        name="password"
+        type="password"
+        required
+        maxLength={128}
+        autoComplete="current-password"
+      />
+      {error && (
+        <p className="text-danger" role="alert">
+          {error}
+        </p>
+      )}
+      <CButton className="primary-action" type="submit" disabled={busy}>
+        {busy ? 'Ingresando…' : 'Iniciar sesión'}
+      </CButton>
     </form>
   )
 }

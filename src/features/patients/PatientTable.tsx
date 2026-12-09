@@ -28,8 +28,14 @@ export function PatientTable({ patients, canEdit, onEdit }: PatientTableProps) {
             <CTableDataCell>{fullName(patient)}</CTableDataCell>
             <CTableDataCell>{patient.admissionReason}</CTableDataCell>
             <CTableDataCell>
-              <Link className="btn btn-sm btn-primary me-2" to={`/patients/${patient.id}/record`}>{canEdit ? 'Historia y archivos' : 'Ficha y cuidados'}</Link>
-              {canEdit && <CButton size="sm" color="primary" variant="outline" onClick={() => onEdit(patient)}>Editar paciente</CButton>}
+              <Link className="btn btn-sm btn-primary me-2" to={`/patients/${patient.id}/record`}>
+                {canEdit ? 'Historia y archivos' : 'Ficha y cuidados'}
+              </Link>
+              {canEdit && (
+                <CButton size="sm" color="primary" variant="outline" onClick={() => onEdit(patient)}>
+                  Editar paciente
+                </CButton>
+              )}
             </CTableDataCell>
           </CTableRow>
         ))}

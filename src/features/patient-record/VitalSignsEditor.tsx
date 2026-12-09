@@ -3,7 +3,12 @@ import type { FormEvent } from 'react'
 import { vitalSignLabels } from '../../shared/utils/clinical'
 import type { ClinicalHistory, VitalSigns } from '../../types'
 
-type VitalSignsEditorProps = { record: ClinicalHistory; disabled: boolean; saving: boolean; onSave: (values: VitalSigns) => void }
+type VitalSignsEditorProps = {
+  record: ClinicalHistory
+  disabled: boolean
+  saving: boolean
+  onSave: (values: VitalSigns) => void
+}
 
 export function VitalSignsEditor({ record, disabled, saving, onSave }: VitalSignsEditorProps) {
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -23,7 +28,9 @@ export function VitalSignsEditor({ record, disabled, saving, onSave }: VitalSign
             <CFormInput id={`vital-${key}`} name={key} maxLength={40} defaultValue={record.vitalSigns[key]} />
           </div>
         ))}
-        <CButton color="primary" type="submit" disabled={disabled}>{saving ? 'Guardando…' : 'Guardar signos vitales'}</CButton>
+        <CButton color="primary" type="submit" disabled={disabled}>
+          {saving ? 'Guardando…' : 'Guardar signos vitales'}
+        </CButton>
       </form>
     </details>
   )

@@ -21,7 +21,10 @@ export function DashboardPage() {
           <h1>Vista general</h1>
           <p>Una mirada a lo que pasa en tu hospital.</p>
         </div>
-        <span className="date-label"><Icon name="calendar" size={17} />{formatLongDate(new Date())}</span>
+        <span className="date-label">
+          <Icon name="calendar" size={17} />
+          {formatLongDate(new Date())}
+        </span>
       </div>
       <WelcomeSection displayName={me.displayName} canAssign={canAssign} />
       {error && (

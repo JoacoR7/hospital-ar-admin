@@ -5,11 +5,17 @@ import type { DocumentPreview } from './usePatientRecord'
 export function DocumentPreviewModal({ preview, onClose }: { preview?: DocumentPreview; onClose: () => void }) {
   return (
     <CModal visible={!!preview} onClose={onClose} size="xl" alignment="center">
-      <CModalHeader><CModalTitle>{preview?.name}</CModalTitle></CModalHeader>
+      <CModalHeader>
+        <CModalTitle>{preview?.name}</CModalTitle>
+      </CModalHeader>
       <CModalBody>
-        {preview?.type.startsWith('image/') ? <img className="document-image" src={preview.url} alt={preview.name} />
-          : preview?.type === 'text/plain' ? <pre className="document-text">{preview.text}</pre>
-          : preview && <iframe className="document-pdf" title={preview.name} src={preview.url} />}
+        {preview?.type.startsWith('image/') ? (
+          <img className="document-image" src={preview.url} alt={preview.name} />
+        ) : preview?.type === 'text/plain' ? (
+          <pre className="document-text">{preview.text}</pre>
+        ) : (
+          preview && <iframe className="document-pdf" title={preview.name} src={preview.url} />
+        )}
       </CModalBody>
     </CModal>
   )

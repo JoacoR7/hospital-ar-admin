@@ -56,17 +56,30 @@ export function usePatientRecord(patientId: string) {
     setError('')
     closePreview()
     void load()
-    // epoch no apunta al DOM: es un contador, y se quiere incrementar su valor vigente para invalidar la carga en curso.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    return () => { epoch.current++ }
+    return () => {
+      // epoch no apunta al DOM: es un contador, y se quiere incrementar su valor vigente para invalidar la carga en curso.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      epoch.current++
+    }
   }, [load, closePreview])
-  useEffect(() => () => { if (previewUrl.current) URL.revokeObjectURL(previewUrl.current) }, [])
+  useEffect(
+    () => () => {
+      if (previewUrl.current) URL.revokeObjectURL(previewUrl.current)
+    },
+    [],
+  )
 
   /** Sube el archivo de `data` (campos `file`, `category` y `description`). `onSaved` se ejecuta al guardarlo. */
   async function uploadDocument(data: FormData, onSaved: () => void) {
     const selected = data.get('file')
-    if (!(selected instanceof File) || !selected.size) { setError('Seleccioná un archivo.'); return }
-    if (selected.size > maxDocumentSize) { setError('El archivo supera los 10 MB.'); return }
+    if (!(selected instanceof File) || !selected.size) {
+      setError('Seleccioná un archivo.')
+      return
+    }
+    if (selected.size > maxDocumentSize) {
+      setError('El archivo supera los 10 MB.')
+      return
+    }
     setBusy('upload')
     setError('')
     setNotice('')
@@ -166,7 +179,19 @@ export function usePatientRecord(patientId: string) {
   }
 
   return {
-    record, error, notice, loading, busy, preview,
-    reload: load, closePreview, uploadDocument, addEntry, saveVitalSigns, openDocument, downloadDocument, exportPdf,
+    record,
+    error,
+    notice,
+    loading,
+    busy,
+    preview,
+    reload: load,
+    closePreview,
+    uploadDocument,
+    addEntry,
+    saveVitalSigns,
+    openDocument,
+    downloadDocument,
+    exportPdf,
   }
 }

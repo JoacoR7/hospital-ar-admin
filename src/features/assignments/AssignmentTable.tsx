@@ -31,7 +31,9 @@ export function AssignmentTable({ assignments, beds, patients, saving, onEnd }: 
               <CTableDataCell>{patient ? fullName(patient) : 'Paciente no disponible'}</CTableDataCell>
               <CTableDataCell>{formatDateTime(assignment.startedAt)}</CTableDataCell>
               <CTableDataCell>
-                <CButton size="sm" color="danger" variant="outline" disabled={saving} onClick={() => onEnd(assignment)}>Finalizar estadía</CButton>
+                <CButton size="sm" color="danger" variant="outline" disabled={saving} onClick={() => onEnd(assignment)}>
+                  Finalizar estadía
+                </CButton>
               </CTableDataCell>
             </CTableRow>
           )

@@ -7,7 +7,13 @@ import type { NewUser, Role, UserAccount } from '../../types'
 /** Estado y acciones de la administración de usuarios. */
 export function useUsers() {
   const api = useUsersApi()
-  const { data: users = [], error, setError, loading, reload } = useAsync(api.list, 'No fue posible cargar los usuarios')
+  const {
+    data: users = [],
+    error,
+    setError,
+    loading,
+    reload,
+  } = useAsync(api.list, 'No fue posible cargar los usuarios')
   const [saving, setSaving] = useState(false)
 
   /** Crea el usuario. `onSaved` se ejecuta al crearlo, antes de recargar la lista. */

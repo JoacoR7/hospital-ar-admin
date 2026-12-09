@@ -35,22 +35,29 @@ export function PatientForm({ editing, saving, onSave, onCancel }: PatientFormPr
     const data = new FormData(form)
     const text = (name: string) => String(data.get(name) ?? '')
     // Cada lista se escribe en un solo campo, con sus elementos separados por punto y coma.
-    const list = (name: string) => text(name).split(';').map(value => value.trim()).filter(Boolean)
-    onSave({
-      fictionalDocument: text('document'),
-      givenName: text('givenName'),
-      familyName: text('familyName'),
-      birthDate: text('birthDate'),
-      sex: text('sex'),
-      admissionReason: text('reason'),
-      baseConditions: list(listFields.baseConditions.name),
-      vitalSigns: Object.fromEntries(Object.keys(vitalSignLabels).map(key => [key, text(key)])),
-      dailyEvolution: list(listFields.dailyEvolution.name),
-      currentTreatment: list(listFields.currentTreatment.name),
-      indications: list(listFields.indications.name),
-      positiveStudies: list(listFields.positiveStudies.name),
-      version: editing?.version,
-    }, () => form.reset())
+    const list = (name: string) =>
+      text(name)
+        .split(';')
+        .map(value => value.trim())
+        .filter(Boolean)
+    onSave(
+      {
+        fictionalDocument: text('document'),
+        givenName: text('givenName'),
+        familyName: text('familyName'),
+        birthDate: text('birthDate'),
+        sex: text('sex'),
+        admissionReason: text('reason'),
+        baseConditions: list(listFields.baseConditions.name),
+        vitalSigns: Object.fromEntries(Object.keys(vitalSignLabels).map(key => [key, text(key)])),
+        dailyEvolution: list(listFields.dailyEvolution.name),
+        currentTreatment: list(listFields.currentTreatment.name),
+        indications: list(listFields.indications.name),
+        positiveStudies: list(listFields.positiveStudies.name),
+        version: editing?.version,
+      },
+      () => form.reset(),
+    )
   }
 
   return (
@@ -61,23 +68,73 @@ export function PatientForm({ editing, saving, onSave, onCancel }: PatientFormPr
       </h2>
       <CForm key={editing?.id ?? 'new'} className="row g-2 mb-4" onSubmit={submit}>
         <div className="form-subheading">01 / Identificación</div>
-        <PatientField label="Documento" name="document" placeholder="Número de documento" required defaultValue={editing?.fictionalDocument} />
-        <PatientField label="Nombre" name="givenName" placeholder="Nombre del paciente" required defaultValue={editing?.givenName} />
-        <PatientField label="Apellido" name="familyName" placeholder="Apellido del paciente" required defaultValue={editing?.familyName} />
-        <PatientField label="Fecha de nacimiento" name="birthDate" type="date" required defaultValue={editing?.birthDate} />
+        <PatientField
+          label="Documento"
+          name="document"
+          placeholder="Número de documento"
+          required
+          defaultValue={editing?.fictionalDocument}
+        />
+        <PatientField
+          label="Nombre"
+          name="givenName"
+          placeholder="Nombre del paciente"
+          required
+          defaultValue={editing?.givenName}
+        />
+        <PatientField
+          label="Apellido"
+          name="familyName"
+          placeholder="Apellido del paciente"
+          required
+          defaultValue={editing?.familyName}
+        />
+        <PatientField
+          label="Fecha de nacimiento"
+          name="birthDate"
+          type="date"
+          required
+          defaultValue={editing?.birthDate}
+        />
         <PatientField label="Sexo" name="sex" placeholder="Sexo" required defaultValue={editing?.sex} />
-        <PatientField label="Motivo de ingreso" name="reason" placeholder="Motivo de ingreso" required defaultValue={editing?.admissionReason} />
-        <div className="form-subheading">02 / Historia clínica <span className="field-hint">Separá cada elemento con punto y coma (;).</span></div>
+        <PatientField
+          label="Motivo de ingreso"
+          name="reason"
+          placeholder="Motivo de ingreso"
+          required
+          defaultValue={editing?.admissionReason}
+        />
+        <div className="form-subheading">
+          02 / Historia clínica <span className="field-hint">Separá cada elemento con punto y coma (;).</span>
+        </div>
         {clinicalLists.map(({ key, label }) => (
-          <PatientField key={key} label={label} name={listFields[key].name} placeholder={listFields[key].placeholder} defaultValue={editing?.[key]?.join('; ')} />
+          <PatientField
+            key={key}
+            label={label}
+            name={listFields[key].name}
+            placeholder={listFields[key].placeholder}
+            defaultValue={editing?.[key]?.join('; ')}
+          />
         ))}
         <div className="form-subheading">03 / Signos vitales</div>
         {Object.entries(vitalSignLabels).map(([key, label]) => (
-          <PatientField key={key} label={label} name={key} placeholder={vitalSignPlaceholders[key]} defaultValue={editing?.vitalSigns[key]} />
+          <PatientField
+            key={key}
+            label={label}
+            name={key}
+            placeholder={vitalSignPlaceholders[key]}
+            defaultValue={editing?.vitalSigns[key]}
+          />
         ))}
         <div className="col-12 form-actions">
-          <CButton color="primary" type="submit" disabled={saving}>{saving ? 'Guardando…' : editing ? 'Guardar cambios' : 'Crear paciente'}</CButton>
-          {editing && <CButton className="ms-2" color="secondary" type="button" onClick={onCancel}>Cancelar</CButton>}
+          <CButton color="primary" type="submit" disabled={saving}>
+            {saving ? 'Guardando…' : editing ? 'Guardar cambios' : 'Crear paciente'}
+          </CButton>
+          {editing && (
+            <CButton className="ms-2" color="secondary" type="button" onClick={onCancel}>
+              Cancelar
+            </CButton>
+          )}
         </div>
       </CForm>
     </>

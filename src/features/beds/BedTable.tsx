@@ -27,16 +27,40 @@ export function BedTable({ beds, canEdit, onOpenQr, onDownloadQr, onEdit, onRota
       <CTableBody>
         {beds.map(bed => (
           <CTableRow key={bed.id}>
-            <CTableDataCell><span className="table-code"><Icon name="bed" size={16} />{bed.visibleCode}</span></CTableDataCell>
-            <CTableDataCell>{bed.sector}<span className="cell-detail">Habitación {bed.room}</span></CTableDataCell>
-            <CTableDataCell><StatusBadge status={bed.status} /></CTableDataCell>
             <CTableDataCell>
-              <CButton size="sm" color="primary" variant="outline" onClick={() => onOpenQr(bed)} title="Abrir QR en otra pestaña">Ver QR</CButton>
-              <CButton size="sm" color="primary" className="ms-2" variant="outline" onClick={() => onDownloadQr(bed)}>Descargar QR</CButton>
+              <span className="table-code">
+                <Icon name="bed" size={16} />
+                {bed.visibleCode}
+              </span>
+            </CTableDataCell>
+            <CTableDataCell>
+              {bed.sector}
+              <span className="cell-detail">Habitación {bed.room}</span>
+            </CTableDataCell>
+            <CTableDataCell>
+              <StatusBadge status={bed.status} />
+            </CTableDataCell>
+            <CTableDataCell>
+              <CButton
+                size="sm"
+                color="primary"
+                variant="outline"
+                onClick={() => onOpenQr(bed)}
+                title="Abrir QR en otra pestaña"
+              >
+                Ver QR
+              </CButton>
+              <CButton size="sm" color="primary" className="ms-2" variant="outline" onClick={() => onDownloadQr(bed)}>
+                Descargar QR
+              </CButton>
               {canEdit && (
                 <>
-                  <CButton size="sm" color="primary" className="ms-2" variant="outline" onClick={() => onEdit(bed)}>Editar</CButton>
-                  <CButton size="sm" color="warning" className="ms-2" onClick={() => onRotateQr(bed)}>Rotar QR</CButton>
+                  <CButton size="sm" color="primary" className="ms-2" variant="outline" onClick={() => onEdit(bed)}>
+                    Editar
+                  </CButton>
+                  <CButton size="sm" color="warning" className="ms-2" onClick={() => onRotateQr(bed)}>
+                    Rotar QR
+                  </CButton>
                 </>
               )}
             </CTableDataCell>

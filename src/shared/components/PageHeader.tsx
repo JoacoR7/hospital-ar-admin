@@ -8,7 +8,9 @@ export function PageHeader({ title, description, icon, children }: PageHeaderPro
   return (
     <div className="page-heading">
       <div className="page-heading-copy">
-        <span className="page-heading-icon"><Icon name={icon} size={25} /></span>
+        <span className="page-heading-icon">
+          <Icon name={icon} size={25} />
+        </span>
         <div>
           <p className="eyebrow">Espacio de trabajo</p>
           <h1>{title}</h1>

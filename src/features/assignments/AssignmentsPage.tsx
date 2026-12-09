@@ -8,7 +8,8 @@ import { AssignmentTable } from './AssignmentTable'
 import { useAssignments } from './useAssignments'
 
 export function AssignmentsPage() {
-  const { beds, patients, assignments, availableBeds, availablePatients, error, loading, saving, assign, end } = useAssignments()
+  const { beds, patients, assignments, availableBeds, availablePatients, error, loading, saving, assign, end } =
+    useAssignments()
 
   function endStay(assignment: Assignment) {
     if (confirm('¿Finalizar esta asignación?')) void end(assignment)
@@ -16,10 +17,18 @@ export function AssignmentsPage() {
 
   return (
     <>
-      <PageHeader icon="link" title="Asignaciones" description="Conectá a cada paciente con una cama disponible y gestioná su estadía." />
+      <PageHeader
+        icon="link"
+        title="Asignaciones"
+        description="Conectá a cada paciente con una cama disponible y gestioná su estadía."
+      />
       <CCard>
         <CCardBody>
-          {error && <p className="text-danger" role="alert">{error}</p>}
+          {error && (
+            <p className="text-danger" role="alert">
+              {error}
+            </p>
+          )}
           <AssignmentForm
             availableBeds={availableBeds}
             availablePatients={availablePatients}
@@ -29,14 +38,31 @@ export function AssignmentsPage() {
           />
           {!loading && !error && (!availableBeds.length || !availablePatients.length) && (
             <p className="inline-notice">
-              {!availableBeds.length ? 'No hay camas disponibles para una nueva asignación.' : 'Todos los pacientes registrados ya tienen una cama asignada.'}
+              {!availableBeds.length
+                ? 'No hay camas disponibles para una nueva asignación.'
+                : 'Todos los pacientes registrados ya tienen una cama asignada.'}
             </p>
           )}
-          <TableToolbar title="Asignaciones activas" count={assignments.length} description="Pacientes con una cama asignada actualmente" />
-          {loading ? <EmptyState loading text="" />
-            : error && !assignments.length ? <EmptyState text="No pudimos cargar las asignaciones" />
-            : !assignments.length ? <EmptyState text="Todavía no hay asignaciones activas" />
-            : <AssignmentTable assignments={assignments} beds={beds} patients={patients} saving={saving} onEnd={endStay} />}
+          <TableToolbar
+            title="Asignaciones activas"
+            count={assignments.length}
+            description="Pacientes con una cama asignada actualmente"
+          />
+          {loading ? (
+            <EmptyState loading text="" />
+          ) : error && !assignments.length ? (
+            <EmptyState text="No pudimos cargar las asignaciones" />
+          ) : !assignments.length ? (
+            <EmptyState text="Todavía no hay asignaciones activas" />
+          ) : (
+            <AssignmentTable
+              assignments={assignments}
+              beds={beds}
+              patients={patients}
+              saving={saving}
+              onEnd={endStay}
+            />
+          )}
         </CCardBody>
       </CCard>
     </>

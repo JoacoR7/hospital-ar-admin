@@ -12,20 +12,48 @@ export function PatientRecordPage() {
   const { patientId } = useParams() as { patientId: string }
   const me = useMe()
   const medical = can(me, 'STUDY_READ')
-  const { record, error, notice, loading, busy, preview, reload, closePreview, uploadDocument, addEntry, saveVitalSigns, openDocument, downloadDocument, exportPdf } =
-    usePatientRecord(patientId)
+  const {
+    record,
+    error,
+    notice,
+    loading,
+    busy,
+    preview,
+    reload,
+    closePreview,
+    uploadDocument,
+    addEntry,
+    saveVitalSigns,
+    openDocument,
+    downloadDocument,
+    exportPdf,
+  } = usePatientRecord(patientId)
 
   return (
     <>
       <PageHeader
         icon="patients"
         title={medical ? 'Historia clínica y archivos' : 'Ficha y cuidados'}
-        description={medical ? 'Toda la información y los documentos del paciente en un mismo lugar.' : 'Información para el cuidado del paciente, signos vitales y notas de enfermería.'}
+        description={
+          medical
+            ? 'Toda la información y los documentos del paciente en un mismo lugar.'
+            : 'Información para el cuidado del paciente, signos vitales y notas de enfermería.'
+        }
       >
-        <Link className="btn btn-outline-primary" to="/patients">Volver a pacientes</Link>
+        <Link className="btn btn-outline-primary" to="/patients">
+          Volver a pacientes
+        </Link>
       </PageHeader>
-      {error && <p className="alert alert-danger" role="alert">{error}</p>}
-      {notice && <p className="alert alert-success" role="status">{notice}</p>}
+      {error && (
+        <p className="alert alert-danger" role="alert">
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p className="alert alert-success" role="status">
+          {notice}
+        </p>
+      )}
       {loading && !record && <p role="status">Cargando historia clínica…</p>}
       {record && (
         <>
@@ -40,7 +68,12 @@ export function PatientRecordPage() {
             onSaveVitalSigns={values => void saveVitalSigns(values)}
           />
           <div className="record-columns">
-            <HistoryPanel entries={record.entries} medical={medical} busy={busy} onAdd={(entry, onSaved) => void addEntry(entry, onSaved)} />
+            <HistoryPanel
+              entries={record.entries}
+              medical={medical}
+              busy={busy}
+              onAdd={(entry, onSaved) => void addEntry(entry, onSaved)}
+            />
             <DocumentsPanel
               documents={record.documents}
               medical={medical}

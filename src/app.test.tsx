@@ -11,10 +11,15 @@ const sessionKey = 'hospital-ar-local-session'
 function renderApp(path: string, profile: Profile, { loggedIn = true } = {}) {
   const backend = createBackend(profile)
   vi.stubGlobal('fetch', backend.fetch)
-  if (loggedIn) sessionStorage.setItem(sessionKey, JSON.stringify({ accessToken: 'token-demo', expiresAt: '2099-01-01T00:00:00Z' }))
+  if (loggedIn)
+    sessionStorage.setItem(sessionKey, JSON.stringify({ accessToken: 'token-demo', expiresAt: '2099-01-01T00:00:00Z' }))
   window.history.pushState({}, '', path)
   const user = userEvent.setup()
-  render(<AuthProvider><App /></AuthProvider>)
+  render(
+    <AuthProvider>
+      <App />
+    </AuthProvider>,
+  )
   return { backend, user }
 }
 
@@ -26,12 +31,17 @@ const html = () => document.body.innerHTML.replace(/:r[0-9a-z]+:/g, ':id:')
  */
 function emulateFileSelection() {
   const NativeFormData = FormData
-  vi.stubGlobal('FormData', class extends NativeFormData {
-    constructor(form?: HTMLFormElement) {
-      super(form)
-      form?.querySelectorAll<HTMLInputElement>('input[type=file]').forEach(input => { if (input.files?.[0]) this.set(input.name, input.files[0]) })
-    }
-  })
+  vi.stubGlobal(
+    'FormData',
+    class extends NativeFormData {
+      constructor(form?: HTMLFormElement) {
+        super(form)
+        form?.querySelectorAll<HTMLInputElement>('input[type=file]').forEach(input => {
+          if (input.files?.[0]) this.set(input.name, input.files[0])
+        })
+      }
+    },
+  )
 }
 const row = (text: RegExp | string) => screen.getAllByRole('row').find(element => within(element).queryByText(text))!
 
@@ -41,8 +51,13 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-12-08T12:00:00Z'))
   anchorClicks = []
-  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { anchorClicks.push(this) })
-  vi.stubGlobal('confirm', vi.fn(() => true))
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    anchorClicks.push(this)
+  })
+  vi.stubGlobal(
+    'confirm',
+    vi.fn(() => true),
+  )
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
   URL.createObjectURL = vi.fn(() => 'blob:simulado')
   URL.revokeObjectURL = vi.fn()
@@ -87,7 +102,9 @@ describe('inicio de sesión', () => {
 
   it('bloquea a un usuario sin perfil', async () => {
     const { backend } = renderApp('/', 'ROOT')
-    backend.override('GET', /^\/me$/, () => ({ json: { userId: 'x', username: 'x', displayName: 'X', roles: [], permissions: [] } }))
+    backend.override('GET', /^\/me$/, () => ({
+      json: { userId: 'x', username: 'x', displayName: 'X', roles: [], permissions: [] },
+    }))
     expect(await screen.findByText('Sin acceso')).toBeTruthy()
   })
 
@@ -107,11 +124,22 @@ describe('inicio de sesión', () => {
 })
 
 describe('navegación según el perfil', () => {
-  const navigation = async () => within(await screen.findByRole('navigation', { name: 'Navegación principal' })).getAllByRole('link').map(link => link.textContent)
+  const navigation = async () =>
+    within(await screen.findByRole('navigation', { name: 'Navegación principal' }))
+      .getAllByRole('link')
+      .map(link => link.textContent)
 
   it('muestra al administrador todas las secciones', async () => {
     renderApp('/', 'ROOT')
-    expect(await navigation()).toEqual(['Vista general', 'Camas', 'Pacientes', 'Asignaciones', 'Consulta QR', 'Usuarios', 'Auditoría'])
+    expect(await navigation()).toEqual([
+      'Vista general',
+      'Camas',
+      'Pacientes',
+      'Asignaciones',
+      'Consulta QR',
+      'Usuarios',
+      'Auditoría',
+    ])
   })
 
   it('oculta a enfermería las asignaciones y la administración', async () => {
@@ -140,9 +168,22 @@ describe('vista general', () => {
 
   it('recorre todas las páginas de camas', async () => {
     const { backend } = renderApp('/', 'ROOT')
-    const extra = { id: 'b5', visibleCode: 'BED-30', sector: 'Guardia', room: '1', status: 'AVAILABLE', qrVersion: 1, qrRotatedAt: '', version: 0 }
-    backend.override('GET', /^\/beds\?size=100$/, () => ({ json: { content: [], totalElements: 1, totalPages: 2, number: 0 } }))
-    backend.override('GET', /^\/beds\?size=100&page=1$/, () => ({ json: { content: [extra], totalElements: 1, totalPages: 2, number: 1 } }))
+    const extra = {
+      id: 'b5',
+      visibleCode: 'BED-30',
+      sector: 'Guardia',
+      room: '1',
+      status: 'AVAILABLE',
+      qrVersion: 1,
+      qrRotatedAt: '',
+      version: 0,
+    }
+    backend.override('GET', /^\/beds\?size=100$/, () => ({
+      json: { content: [], totalElements: 1, totalPages: 2, number: 0 },
+    }))
+    backend.override('GET', /^\/beds\?size=100&page=1$/, () => ({
+      json: { content: [extra], totalElements: 1, totalPages: 2, number: 1 },
+    }))
     expect(await screen.findByText('BED-30')).toBeTruthy()
     expect(backend.calls.map(call => call.path)).toContain('/beds?size=100&page=1')
   })
@@ -183,9 +224,15 @@ describe('camas', () => {
     await user.type(screen.getByLabelText('Habitación'), '12')
     await user.selectOptions(screen.getByLabelText('Estado'), 'OUT_OF_SERVICE')
     await user.click(screen.getByRole('button', { name: 'Crear cama' }))
-    await waitFor(() => expect(backend.mutations()).toEqual([
-      { method: 'POST', path: '/beds', body: { visibleCode: 'BED-40', sector: 'Guardia', room: '12', status: 'OUT_OF_SERVICE' } },
-    ]))
+    await waitFor(() =>
+      expect(backend.mutations()).toEqual([
+        {
+          method: 'POST',
+          path: '/beds',
+          body: { visibleCode: 'BED-40', sector: 'Guardia', room: '12', status: 'OUT_OF_SERVICE' },
+        },
+      ]),
+    )
   })
 
   it('edita una cama disponible y una ocupada', async () => {
@@ -202,10 +249,20 @@ describe('camas', () => {
     await user.click(within(row('BED-22')).getByRole('button', { name: 'Editar' }))
     expect((screen.getByLabelText('Estado') as HTMLSelectElement).disabled).toBe(true)
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
-    await waitFor(() => expect(backend.mutations()).toEqual([
-      { method: 'PUT', path: '/beds/b2', body: { visibleCode: 'BED-23', sector: 'Clínica médica', room: '210', status: 'AVAILABLE', version: 2 } },
-      { method: 'PUT', path: '/beds/b1', body: { visibleCode: 'BED-22', sector: 'Clínica médica', room: '201', status: 'OCCUPIED', version: 3 } },
-    ]))
+    await waitFor(() =>
+      expect(backend.mutations()).toEqual([
+        {
+          method: 'PUT',
+          path: '/beds/b2',
+          body: { visibleCode: 'BED-23', sector: 'Clínica médica', room: '210', status: 'AVAILABLE', version: 2 },
+        },
+        {
+          method: 'PUT',
+          path: '/beds/b1',
+          body: { visibleCode: 'BED-22', sector: 'Clínica médica', room: '201', status: 'OCCUPIED', version: 3 },
+        },
+      ]),
+    )
   })
 
   it('cancela la edición', async () => {
@@ -223,7 +280,9 @@ describe('camas', () => {
     await user.click(within(row('BED-24')).getByRole('button', { name: 'Rotar QR' }))
     expect(backend.mutations()).toEqual([])
     await user.click(within(row('BED-24')).getByRole('button', { name: 'Rotar QR' }))
-    await waitFor(() => expect(backend.mutations()).toEqual([{ method: 'POST', path: '/beds/b3/qr-rotations', body: undefined }]))
+    await waitFor(() =>
+      expect(backend.mutations()).toEqual([{ method: 'POST', path: '/beds/b3/qr-rotations', body: undefined }]),
+    )
   })
 
   it('descarga y abre el QR', async () => {
@@ -232,15 +291,30 @@ describe('camas', () => {
     await user.click(within(row('BED-22')).getByRole('button', { name: 'Descargar QR' }))
     await waitFor(() => expect(anchorClicks.map(anchor => anchor.download)).toEqual(['hospital-ar-BED-22.svg']))
 
-    const tab = { opener: {}, closed: false, document: { title: '', body: { textContent: '' } }, location: { replace: vi.fn() }, close: vi.fn() }
-    vi.stubGlobal('open', vi.fn(() => tab))
+    const tab = {
+      opener: {},
+      closed: false,
+      document: { title: '', body: { textContent: '' } },
+      location: { replace: vi.fn() },
+      close: vi.fn(),
+    }
+    vi.stubGlobal(
+      'open',
+      vi.fn(() => tab),
+    )
     await user.click(within(row('BED-23')).getByRole('button', { name: 'Ver QR' }))
     await waitFor(() => expect(tab.location.replace).toHaveBeenCalledWith('blob:simulado'))
     expect(tab.opener).toBeNull()
     expect(tab.document.title).toBe('QR BED-23')
-    expect(backend.calls.filter(call => call.path.endsWith('qr.svg')).map(call => call.path)).toEqual(['/beds/b1/qr.svg', '/beds/b2/qr.svg'])
+    expect(backend.calls.filter(call => call.path.endsWith('qr.svg')).map(call => call.path)).toEqual([
+      '/beds/b1/qr.svg',
+      '/beds/b2/qr.svg',
+    ])
 
-    vi.stubGlobal('open', vi.fn(() => null))
+    vi.stubGlobal(
+      'open',
+      vi.fn(() => null),
+    )
     await user.click(within(row('BED-23')).getByRole('button', { name: 'Ver QR' }))
     expect((await screen.findByRole('alert')).textContent).toBe('Permití abrir pestañas emergentes para ver el QR.')
   })
@@ -266,14 +340,34 @@ describe('pacientes', () => {
     await user.type(screen.getByLabelText('Tratamiento actual'), 'Ibuprofeno')
     await user.type(screen.getByLabelText('Frecuencia cardíaca'), '70 lpm')
     await user.click(screen.getByRole('button', { name: 'Crear paciente' }))
-    await waitFor(() => expect(backend.mutations()).toEqual([{
-      method: 'POST', path: '/patients', body: {
-        fictionalDocument: '35123456', givenName: 'Tomás', familyName: 'Acosta', birthDate: '1988-03-15', sex: 'M', admissionReason: 'Fractura',
-        baseConditions: ['Asma', 'Rinitis'],
-        vitalSigns: { heartRate: '70 lpm', bloodPressure: '', temperature: '', oxygenSaturation: '', respiratoryRate: '' },
-        dailyEvolution: [], currentTreatment: ['Ibuprofeno'], indications: [], positiveStudies: [],
-      },
-    }]))
+    await waitFor(() =>
+      expect(backend.mutations()).toEqual([
+        {
+          method: 'POST',
+          path: '/patients',
+          body: {
+            fictionalDocument: '35123456',
+            givenName: 'Tomás',
+            familyName: 'Acosta',
+            birthDate: '1988-03-15',
+            sex: 'M',
+            admissionReason: 'Fractura',
+            baseConditions: ['Asma', 'Rinitis'],
+            vitalSigns: {
+              heartRate: '70 lpm',
+              bloodPressure: '',
+              temperature: '',
+              oxygenSaturation: '',
+              respiratoryRate: '',
+            },
+            dailyEvolution: [],
+            currentTreatment: ['Ibuprofeno'],
+            indications: [],
+            positiveStudies: [],
+          },
+        },
+      ]),
+    )
   })
 
   it('edita un paciente conservando sus datos', async () => {
@@ -283,14 +377,35 @@ describe('pacientes', () => {
     expect(screen.getByText('Editar a Ana Pérez')).toBeTruthy()
     expect(html()).toMatchSnapshot()
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
-    await waitFor(() => expect(backend.mutations()).toEqual([{
-      method: 'PUT', path: '/patients/p1', body: {
-        fictionalDocument: '30111222', givenName: 'Ana', familyName: 'Pérez', birthDate: '1970-04-12', sex: 'F', admissionReason: 'Neumonía',
-        baseConditions: ['Hipertensión', 'Diabetes tipo 2'],
-        vitalSigns: { heartRate: '82 lpm', bloodPressure: '130/85 mmHg', temperature: '36.8 °C', oxygenSaturation: '97 %', respiratoryRate: '' },
-        dailyEvolution: ['Afebril'], currentTreatment: ['Amoxicilina'], indications: ['Control de saturación'], positiveStudies: ['Radiografía con infiltrado'], version: 5,
-      },
-    }]))
+    await waitFor(() =>
+      expect(backend.mutations()).toEqual([
+        {
+          method: 'PUT',
+          path: '/patients/p1',
+          body: {
+            fictionalDocument: '30111222',
+            givenName: 'Ana',
+            familyName: 'Pérez',
+            birthDate: '1970-04-12',
+            sex: 'F',
+            admissionReason: 'Neumonía',
+            baseConditions: ['Hipertensión', 'Diabetes tipo 2'],
+            vitalSigns: {
+              heartRate: '82 lpm',
+              bloodPressure: '130/85 mmHg',
+              temperature: '36.8 °C',
+              oxygenSaturation: '97 %',
+              respiratoryRate: '',
+            },
+            dailyEvolution: ['Afebril'],
+            currentTreatment: ['Amoxicilina'],
+            indications: ['Control de saturación'],
+            positiveStudies: ['Radiografía con infiltrado'],
+            version: 5,
+          },
+        },
+      ]),
+    )
   })
 
   it('busca por nombre o documento', async () => {
@@ -306,8 +421,15 @@ describe('asignaciones', () => {
   it('muestra las asignaciones activas y sólo ofrece camas y pacientes libres', async () => {
     renderApp('/assignments', 'MEDICO')
     await screen.findByText('Finalizar estadía')
-    const options = (label: string) => within(screen.getByLabelText(label)).getAllByRole('option').map(option => option.textContent)
-    expect(options('Cama disponible')).toEqual(['Seleccioná una cama', 'BED-23 · Clínica médica / 202', 'BED-25 · Cardiología / 302'])
+    const options = (label: string) =>
+      within(screen.getByLabelText(label))
+        .getAllByRole('option')
+        .map(option => option.textContent)
+    expect(options('Cama disponible')).toEqual([
+      'Seleccioná una cama',
+      'BED-23 · Clínica médica / 202',
+      'BED-25 · Cardiología / 302',
+    ])
     expect(options('Paciente')).toEqual(['Seleccioná un paciente', 'Martín Gómez', 'Sofía Herrera'])
     expect(html()).toMatchSnapshot()
   })
@@ -320,15 +442,28 @@ describe('asignaciones', () => {
     await user.click(screen.getByRole('button', { name: 'Asignar cama' }))
     await waitFor(() => expect(backend.mutations()).toHaveLength(1))
     await user.click(await screen.findByRole('button', { name: 'Finalizar estadía' }))
-    await waitFor(() => expect(backend.mutations()).toEqual([
-      { method: 'POST', path: '/bed-assignments', body: { bedId: 'b4', patientId: 'p3', bedVersion: 0, patientVersion: 0 } },
-      { method: 'POST', path: '/bed-assignments/a1/end', body: { assignmentVersion: 4, reason: 'Finalizada desde administración web' } },
-    ]))
+    await waitFor(() =>
+      expect(backend.mutations()).toEqual([
+        {
+          method: 'POST',
+          path: '/bed-assignments',
+          body: { bedId: 'b4', patientId: 'p3', bedVersion: 0, patientVersion: 0 },
+        },
+        {
+          method: 'POST',
+          path: '/bed-assignments/a1/end',
+          body: { assignmentVersion: 4, reason: 'Finalizada desde administración web' },
+        },
+      ]),
+    )
   })
 
   it('muestra el error del servidor al asignar', async () => {
     const { backend, user } = renderApp('/assignments', 'MEDICO')
-    backend.override('POST', /^\/bed-assignments$/, () => ({ status: 409, json: { detail: 'La cama ya está ocupada' } }))
+    backend.override('POST', /^\/bed-assignments$/, () => ({
+      status: 409,
+      json: { detail: 'La cama ya está ocupada' },
+    }))
     await screen.findByText('Finalizar estadía')
     await user.selectOptions(screen.getByLabelText('Cama disponible'), 'b2')
     await user.selectOptions(screen.getByLabelText('Paciente'), 'p2')
@@ -345,8 +480,12 @@ describe('consulta QR', () => {
     await user.type(screen.getByLabelText('Código o identificador QR'), '  hospitalar://bed/demo-bed-22  ')
     await user.click(screen.getByRole('button', { name: /Consultar código/ }))
     await screen.findByText('Ana Pérez')
-    expect(backend.mutations()).toEqual([{ method: 'POST', path: '/qr-scans', body: { qrPublicId: 'hospitalar://bed/demo-bed-22' } }])
-    expect(screen.getByRole('link', { name: 'Ver la ficha completa del paciente' }).getAttribute('href')).toBe('/patients/p1/record')
+    expect(backend.mutations()).toEqual([
+      { method: 'POST', path: '/qr-scans', body: { qrPublicId: 'hospitalar://bed/demo-bed-22' } },
+    ])
+    expect(screen.getByRole('link', { name: 'Ver la ficha completa del paciente' }).getAttribute('href')).toBe(
+      '/patients/p1/record',
+    )
     expect(html()).toMatchSnapshot()
   })
 
@@ -387,10 +526,20 @@ describe('historia clínica y archivos', () => {
     fireEvent.change(screen.getByLabelText('Fecha y hora (opcional)'), { target: { value: '2026-12-07T08:30' } })
     await user.type(screen.getByLabelText('Nota de enfermería'), 'Herida limpia')
     await user.click(screen.getByRole('button', { name: 'Agregar entrada' }))
-    await waitFor(() => expect(backend.mutations()).toEqual([
-      { method: 'POST', path: '/patients/p1/clinical-history/entries', body: { title: 'Control', body: 'Sin novedades', occurredAt: null } },
-      { method: 'POST', path: '/patients/p1/clinical-history/entries', body: { title: 'Curación', body: 'Herida limpia', occurredAt: new Date('2026-12-07T08:30').toISOString() } },
-    ]))
+    await waitFor(() =>
+      expect(backend.mutations()).toEqual([
+        {
+          method: 'POST',
+          path: '/patients/p1/clinical-history/entries',
+          body: { title: 'Control', body: 'Sin novedades', occurredAt: null },
+        },
+        {
+          method: 'POST',
+          path: '/patients/p1/clinical-history/entries',
+          body: { title: 'Curación', body: 'Herida limpia', occurredAt: new Date('2026-12-07T08:30').toISOString() },
+        },
+      ]),
+    )
   })
 
   it('actualiza los signos vitales con la versión de la ficha', async () => {
@@ -400,10 +549,20 @@ describe('historia clínica y archivos', () => {
     await user.type(field, '18 rpm')
     await user.click(screen.getByRole('button', { name: 'Guardar signos vitales' }))
     expect(await screen.findByText('Signos vitales actualizados.')).toBeTruthy()
-    expect(backend.mutations()).toEqual([{
-      method: 'PUT', path: '/patients/p1/vital-signs',
-      body: { heartRate: '82 lpm', bloodPressure: '130/85 mmHg', temperature: '36.8 °C', oxygenSaturation: '97 %', respiratoryRate: '18 rpm', version: 7 },
-    }])
+    expect(backend.mutations()).toEqual([
+      {
+        method: 'PUT',
+        path: '/patients/p1/vital-signs',
+        body: {
+          heartRate: '82 lpm',
+          bloodPressure: '130/85 mmHg',
+          temperature: '36.8 °C',
+          oxygenSaturation: '97 %',
+          respiratoryRate: '18 rpm',
+          version: 7,
+        },
+      },
+    ])
   })
 
   it('valida el tamaño y sube un archivo', async () => {
@@ -412,7 +571,10 @@ describe('historia clínica y archivos', () => {
     await screen.findByText('Paciente estable.')
     const input = screen.getByLabelText('Archivo') as HTMLInputElement
     const form = input.closest('form')!
-    await user.upload(input, new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'grande.pdf', { type: 'application/pdf' }))
+    await user.upload(
+      input,
+      new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'grande.pdf', { type: 'application/pdf' }),
+    )
     fireEvent.submit(form)
     expect((await screen.findByRole('alert')).textContent).toBe('El archivo supera los 10 MB.')
     expect(backend.mutations()).toEqual([])
@@ -449,7 +611,10 @@ describe('historia clínica y archivos', () => {
     expect(await screen.findByText('Historia clínica descargada en PDF.')).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Compartir PDF' }))
     expect(await screen.findByText('PDF descargado. Podés adjuntarlo para compartirlo.')).toBeTruthy()
-    expect(anchorClicks.map(anchor => anchor.download)).toEqual(['historia-clinica-30111222.pdf', 'historia-clinica-30111222.pdf'])
+    expect(anchorClicks.map(anchor => anchor.download)).toEqual([
+      'historia-clinica-30111222.pdf',
+      'historia-clinica-30111222.pdf',
+    ])
   })
 })
 
@@ -464,16 +629,39 @@ describe('usuarios', () => {
     await user.selectOptions(screen.getByLabelText('Rol de acceso'), 'ENFERMERO')
     await user.click(screen.getByRole('button', { name: 'Crear usuario' }))
     await waitFor(() => expect(backend.mutations()).toHaveLength(1))
-    await waitFor(() => expect((screen.getByLabelText('Rol de medico.rivas') as HTMLSelectElement).disabled).toBe(false))
+    await waitFor(() =>
+      expect((screen.getByLabelText('Rol de medico.rivas') as HTMLSelectElement).disabled).toBe(false),
+    )
     await user.selectOptions(screen.getByLabelText('Rol de medico.rivas'), 'ROOT')
     await waitFor(() => expect(backend.mutations()).toHaveLength(2))
-    await waitFor(() => expect((within(row('enfermero.luna')).getByRole('button') as HTMLButtonElement).disabled).toBe(false))
+    await waitFor(() =>
+      expect((within(row('enfermero.luna')).getByRole('button') as HTMLButtonElement).disabled).toBe(false),
+    )
     await user.click(within(row('enfermero.luna')).getByRole('button', { name: 'Habilitar' }))
-    await waitFor(() => expect(backend.mutations()).toEqual([
-      { method: 'POST', path: '/users', body: { username: 'm.garcia', displayName: 'María García', initialPassword: 'Temporal-2026!', roles: ['ENFERMERO'] } },
-      { method: 'PUT', path: '/users/u2', body: { displayName: 'Martina Rivas', enabled: true, roles: ['ROOT'], version: 2 } },
-      { method: 'PUT', path: '/users/u3', body: { displayName: 'Lucas Luna', enabled: true, roles: ['ENFERMERO'], version: 3 } },
-    ]))
+    await waitFor(() =>
+      expect(backend.mutations()).toEqual([
+        {
+          method: 'POST',
+          path: '/users',
+          body: {
+            username: 'm.garcia',
+            displayName: 'María García',
+            initialPassword: 'Temporal-2026!',
+            roles: ['ENFERMERO'],
+          },
+        },
+        {
+          method: 'PUT',
+          path: '/users/u2',
+          body: { displayName: 'Martina Rivas', enabled: true, roles: ['ROOT'], version: 2 },
+        },
+        {
+          method: 'PUT',
+          path: '/users/u3',
+          body: { displayName: 'Lucas Luna', enabled: true, roles: ['ENFERMERO'], version: 3 },
+        },
+      ]),
+    )
   })
 })
 

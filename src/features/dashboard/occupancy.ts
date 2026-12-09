@@ -11,6 +11,6 @@ export function summarizeOccupancy(beds: Bed[]): Occupancy {
     available,
     occupied,
     other: beds.length - available - occupied,
-    percent: beds.length ? Math.round(occupied / beds.length * 100) : 0,
+    percent: beds.length ? Math.round((occupied / beds.length) * 100) : 0,
   }
 }

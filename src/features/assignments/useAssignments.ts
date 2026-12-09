@@ -35,7 +35,12 @@ export function useAssignments() {
     setSaving(true)
     setError('')
     try {
-      await assignmentsApi.create({ bedId: bed.id, patientId: patient.id, bedVersion: bed.version, patientVersion: patient.version })
+      await assignmentsApi.create({
+        bedId: bed.id,
+        patientId: patient.id,
+        bedVersion: bed.version,
+        patientVersion: patient.version,
+      })
       await reload()
     } catch (failure) {
       setError(errorMessage(failure, 'No fue posible asignar'))

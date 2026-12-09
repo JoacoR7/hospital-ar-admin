@@ -18,11 +18,14 @@ export function HistoryPanel({ entries, medical, busy, onAdd }: HistoryPanelProp
     const form = event.currentTarget
     const data = new FormData(form)
     const occurredAt = String(data.get('occurredAt') ?? '')
-    onAdd({
-      title: String(data.get('title')),
-      body: String(data.get('body')),
-      occurredAt: occurredAt ? new Date(occurredAt).toISOString() : null,
-    }, () => form.reset())
+    onAdd(
+      {
+        title: String(data.get('title')),
+        body: String(data.get('body')),
+        occurredAt: occurredAt ? new Date(occurredAt).toISOString() : null,
+      },
+      () => form.reset(),
+    )
   }
 
   return (
@@ -33,7 +36,13 @@ export function HistoryPanel({ entries, medical, busy, onAdd }: HistoryPanelProp
         <form className="record-form" onSubmit={submit}>
           <div>
             <CFormLabel htmlFor="entry-title">Título</CFormLabel>
-            <CFormInput id="entry-title" name="title" required maxLength={160} placeholder="Ej. Evolución de la mañana" />
+            <CFormInput
+              id="entry-title"
+              name="title"
+              required
+              maxLength={160}
+              placeholder="Ej. Evolución de la mañana"
+            />
           </div>
           <div>
             <CFormLabel htmlFor="entry-date">Fecha y hora (opcional)</CFormLabel>
@@ -43,14 +52,19 @@ export function HistoryPanel({ entries, medical, busy, onAdd }: HistoryPanelProp
             <CFormLabel htmlFor="entry-body">{medical ? 'Registro clínico' : 'Nota de enfermería'}</CFormLabel>
             <CFormTextarea id="entry-body" name="body" rows={5} required maxLength={20000} />
           </div>
-          <CButton color="primary" type="submit" disabled={!!busy}>{busy === 'entry' ? 'Guardando…' : 'Agregar entrada'}</CButton>
+          <CButton color="primary" type="submit" disabled={!!busy}>
+            {busy === 'entry' ? 'Guardando…' : 'Agregar entrada'}
+          </CButton>
         </form>
         <div className="history-timeline">
           {!entries.length && <p className="record-muted">Todavía no hay entradas adicionales.</p>}
           {entries.map(entry => (
             <article key={entry.id}>
               <h3>{entry.title}</h3>
-              <p className="record-muted">{formatClinicalDateTime(entry.occurredAt)} · {entry.authorName} · {entry.entryType === 'NURSING' ? 'Enfermería' : 'Médica'}</p>
+              <p className="record-muted">
+                {formatClinicalDateTime(entry.occurredAt)} · {entry.authorName} ·{' '}
+                {entry.entryType === 'NURSING' ? 'Enfermería' : 'Médica'}
+              </p>
               <p className="record-text">{entry.body}</p>
             </article>
           ))}

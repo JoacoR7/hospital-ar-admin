@@ -18,13 +18,16 @@ export function BedForm({ editing, saving, onSave, onCancel }: BedFormProps) {
     event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
-    onSave({
-      visibleCode: String(data.get('code')),
-      sector: String(data.get('sector')),
-      room: String(data.get('room')),
-      status: occupied ? 'OCCUPIED' : (String(data.get('status')) as BedStatus),
-      version: editing?.version,
-    }, () => form.reset())
+    onSave(
+      {
+        visibleCode: String(data.get('code')),
+        sector: String(data.get('sector')),
+        room: String(data.get('room')),
+        status: occupied ? 'OCCUPIED' : (String(data.get('status')) as BedStatus),
+        version: editing?.version,
+      },
+      () => form.reset(),
+    )
   }
 
   return (
@@ -34,8 +37,20 @@ export function BedForm({ editing, saving, onSave, onCancel }: BedFormProps) {
         <span>Completá los datos de ubicación y disponibilidad.</span>
       </h2>
       <CForm key={editing?.id ?? 'new'} className="row g-2 mb-4" onSubmit={submit}>
-        <BedField id="bed-code" name="code" label="Código de cama" placeholder="Ej. BED-23" defaultValue={editing?.visibleCode} />
-        <BedField id="bed-sector" name="sector" label="Sector" placeholder="Ej. Clínica médica" defaultValue={editing?.sector} />
+        <BedField
+          id="bed-code"
+          name="code"
+          label="Código de cama"
+          placeholder="Ej. BED-23"
+          defaultValue={editing?.visibleCode}
+        />
+        <BedField
+          id="bed-sector"
+          name="sector"
+          label="Sector"
+          placeholder="Ej. Clínica médica"
+          defaultValue={editing?.sector}
+        />
         <BedField id="bed-room" name="room" label="Habitación" placeholder="Ej. 203" defaultValue={editing?.room} />
         <div className="col">
           <CFormLabel htmlFor="bed-status">Estado</CFormLabel>
@@ -47,8 +62,14 @@ export function BedForm({ editing, saving, onSave, onCancel }: BedFormProps) {
           </CFormSelect>
         </div>
         <div className="col-auto align-self-end">
-          <CButton color="primary" type="submit" disabled={saving}>{saving ? 'Guardando…' : editing ? 'Guardar cambios' : 'Crear cama'}</CButton>
-          {editing && <CButton type="button" color="secondary" className="ms-2" onClick={onCancel}>Cancelar</CButton>}
+          <CButton color="primary" type="submit" disabled={saving}>
+            {saving ? 'Guardando…' : editing ? 'Guardar cambios' : 'Crear cama'}
+          </CButton>
+          {editing && (
+            <CButton type="button" color="secondary" className="ms-2" onClick={onCancel}>
+              Cancelar
+            </CButton>
+          )}
         </div>
       </CForm>
     </>

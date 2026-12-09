@@ -57,7 +57,9 @@ function NoProfileScreen() {
       <section className="login-card">
         <h1>Sin acceso</h1>
         <p>Tu usuario no tiene un perfil asignado.</p>
-        <CButton className="primary-action" onClick={() => void logout()}>Salir</CButton>
+        <CButton className="primary-action" onClick={() => void logout()}>
+          Salir
+        </CButton>
       </section>
     </main>
   )

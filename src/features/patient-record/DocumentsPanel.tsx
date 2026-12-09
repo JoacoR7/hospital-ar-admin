@@ -3,7 +3,11 @@ import type { FormEvent } from 'react'
 import { formatClinicalDateTime } from '../../shared/utils/format'
 import type { DocumentCategory, PatientDocument } from '../../types'
 
-const categories: Record<DocumentCategory, string> = { STUDY: 'Estudio', CLINICAL_HISTORY: 'Historia clínica', OTHER: 'Otro archivo' }
+const categories: Record<DocumentCategory, string> = {
+  STUDY: 'Estudio',
+  CLINICAL_HISTORY: 'Historia clínica',
+  OTHER: 'Otro archivo',
+}
 
 type DocumentsPanelProps = {
   documents: PatientDocument[]
@@ -17,7 +21,15 @@ type DocumentsPanelProps = {
 }
 
 /** Formulario para adjuntar archivos y la lista de archivos del paciente. */
-export function DocumentsPanel({ documents, medical, canUpload, busy, onUpload, onOpen, onDownload }: DocumentsPanelProps) {
+export function DocumentsPanel({
+  documents,
+  medical,
+  canUpload,
+  busy,
+  onUpload,
+  onOpen,
+  onDownload,
+}: DocumentsPanelProps) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
@@ -28,7 +40,11 @@ export function DocumentsPanel({ documents, medical, canUpload, busy, onUpload, 
     <CCard>
       <CCardBody>
         <h2>Archivos del paciente</h2>
-        <p className="record-muted">{medical ? 'Estudios, imágenes y documentos de historia clínica.' : 'Archivos generales disponibles para enfermería.'}</p>
+        <p className="record-muted">
+          {medical
+            ? 'Estudios, imágenes y documentos de historia clínica.'
+            : 'Archivos generales disponibles para enfermería.'}
+        </p>
         {canUpload && (
           <form className="record-form" onSubmit={submit}>
             <div>
@@ -39,14 +55,20 @@ export function DocumentsPanel({ documents, medical, canUpload, busy, onUpload, 
             <div>
               <CFormLabel htmlFor="document-category">Tipo de documento</CFormLabel>
               <CFormSelect id="document-category" name="category">
-                {Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                {Object.entries(categories).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
               </CFormSelect>
             </div>
             <div>
               <CFormLabel htmlFor="document-description">Descripción (opcional)</CFormLabel>
               <CFormTextarea id="document-description" name="description" maxLength={1000} rows={2} />
             </div>
-            <CButton type="submit" color="primary" disabled={!!busy}>{busy === 'upload' ? 'Subiendo…' : 'Subir archivo'}</CButton>
+            <CButton type="submit" color="primary" disabled={!!busy}>
+              {busy === 'upload' ? 'Subiendo…' : 'Subir archivo'}
+            </CButton>
           </form>
         )}
         <div className="record-documents">
@@ -56,12 +78,25 @@ export function DocumentsPanel({ documents, medical, canUpload, busy, onUpload, 
               <div>
                 <span className="document-category">{categories[document.category]}</span>
                 <h3>{document.fileName}</h3>
-                <p className="record-muted">{formatClinicalDateTime(document.createdAt)} · {(document.sizeBytes / 1024).toFixed(1)} KB · {document.uploadedByName}</p>
+                <p className="record-muted">
+                  {formatClinicalDateTime(document.createdAt)} · {(document.sizeBytes / 1024).toFixed(1)} KB ·{' '}
+                  {document.uploadedByName}
+                </p>
                 {document.description && <p className="record-text">{document.description}</p>}
               </div>
               <div className="record-actions">
-                <CButton size="sm" color="primary" disabled={!!busy} onClick={() => onOpen(document)}>Ver archivo</CButton>
-                <CButton size="sm" color="primary" variant="outline" disabled={!!busy} onClick={() => onDownload(document)}>Descargar</CButton>
+                <CButton size="sm" color="primary" disabled={!!busy} onClick={() => onOpen(document)}>
+                  Ver archivo
+                </CButton>
+                <CButton
+                  size="sm"
+                  color="primary"
+                  variant="outline"
+                  disabled={!!busy}
+                  onClick={() => onDownload(document)}
+                >
+                  Descargar
+                </CButton>
               </div>
             </article>
           ))}

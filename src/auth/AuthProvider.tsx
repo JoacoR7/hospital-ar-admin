@@ -17,7 +17,9 @@ function storedSession(): LocalSession | undefined {
   try {
     const session = JSON.parse(sessionStorage.getItem(sessionKey) ?? 'null') as LocalSession | null
     if (session?.accessToken && Date.parse(session.expiresAt) > Date.now()) return session
-  } catch { /* una sesión ilegible equivale a no tener sesión */ }
+  } catch {
+    /* una sesión ilegible equivale a no tener sesión */
+  }
   sessionStorage.removeItem(sessionKey)
   return undefined
 }
@@ -37,8 +39,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setReady(true)
       return
     }
-    keycloak.init({ onLoad: 'check-sso', pkceMethod: 'S256', checkLoginIframe: false })
-      .then((ok) => { setAuthenticated(ok); setToken(keycloak.token); setReady(true) })
+    keycloak
+      .init({ onLoad: 'check-sso', pkceMethod: 'S256', checkLoginIframe: false })
+      .then(ok => {
+        setAuthenticated(ok)
+        setToken(keycloak.token)
+        setReady(true)
+      })
       .catch(() => setReady(true))
     keycloak.onTokenExpired = () => void keycloak.updateToken(30).then(() => setToken(keycloak.token))
   }, [])
@@ -48,15 +55,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
   const loginLocal = useCallback(async (username: string, password: string) => {
     const response = await fetch(`${apiUrl}/auth/login`, {
-      method: 'POST', cache: 'no-store',
+      method: 'POST',
+      cache: 'no-store',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password, client: 'WEB' }),
     })
     if (!response.ok) {
-      const problem = await response.json().catch(() => ({})) as { detail?: string }
+      const problem = (await response.json().catch(() => ({}))) as { detail?: string }
       throw new Error(problem.detail ?? 'No pudimos conectar con el servidor')
     }
-    const session = await response.json() as LocalSession
+    const session = (await response.json()) as LocalSession
     sessionStorage.setItem(sessionKey, JSON.stringify(session))
     setToken(session.accessToken)
     setAuthenticated(true)
@@ -64,13 +72,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(async () => {
     setToken(undefined)
     setAuthenticated(false)
-    if (localMode) { sessionStorage.removeItem(sessionKey); return }
+    if (localMode) {
+      sessionStorage.removeItem(sessionKey)
+      return
+    }
     await keycloak.logout({ redirectUri: window.location.origin })
   }, [])
   const freshToken = useCallback(async () => {
     if (localMode) {
       const session = storedSession()
-      if (!session) { setToken(undefined); setAuthenticated(false); throw new Error('La sesión venció') }
+      if (!session) {
+        setToken(undefined)
+        setAuthenticated(false)
+        throw new Error('La sesión venció')
+      }
       return session.accessToken
     }
     const refreshed = await keycloak.updateToken(30)
@@ -79,6 +94,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return keycloak.token
   }, [])
 
-  const value = useMemo(() => ({ ready, authenticated, token, localMode, login, loginLocal, logout, freshToken }), [ready, authenticated, token, login, loginLocal, logout, freshToken])
+  const value = useMemo(
+    () => ({ ready, authenticated, token, localMode, login, loginLocal, logout, freshToken }),
+    [ready, authenticated, token, login, loginLocal, logout, freshToken],
+  )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

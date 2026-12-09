@@ -9,4 +9,5 @@ export const formatClinicalDateTime = (value: string) =>
 export const formatLongDate = (date: Date) =>
   new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(date)
 
-export const fullName = (person: { givenName: string; familyName: string }) => `${person.givenName} ${person.familyName}`
+export const fullName = (person: { givenName: string; familyName: string }) =>
+  `${person.givenName} ${person.familyName}`

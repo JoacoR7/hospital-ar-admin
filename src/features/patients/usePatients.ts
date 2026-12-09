@@ -7,7 +7,13 @@ import type { PatientInput } from '../../types'
 /** Estado y acciones de la pantalla de pacientes. */
 export function usePatients() {
   const api = usePatientsApi()
-  const { data: patients = [], error, setError, loading, reload } = useAsync(api.list, 'No fue posible cargar los pacientes')
+  const {
+    data: patients = [],
+    error,
+    setError,
+    loading,
+    reload,
+  } = useAsync(api.list, 'No fue posible cargar los pacientes')
   const [saving, setSaving] = useState(false)
 
   /** Crea o modifica el paciente. `onSaved` se ejecuta al guardar, antes de recargar la lista. */

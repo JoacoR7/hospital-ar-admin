@@ -25,46 +25,61 @@ export const sendJson = (method: 'POST' | 'PUT', body: unknown): RequestInit => 
 export function useApi(): ApiClient {
   const { freshToken, logout } = useAuth()
 
-  const authenticatedFetch = useCallback(async (path: string, init: RequestInit = {}) => {
-    const token = await freshToken()
-    const response = await fetch(`${baseUrl}${path}`, {
-      cache: 'no-store',
-      ...init,
-      headers: { Authorization: `Bearer ${token}`, ...init.headers },
-    })
-    if (response.status === 401) {
-      await logout()
-      throw new Error('La sesión venció')
-    }
-    if (!response.ok) {
-      const problem = (await response.json().catch(() => ({}))) as { detail?: string }
-      throw new Error(problem.detail ?? `Error ${response.status}`)
-    }
-    return response
-  }, [freshToken, logout])
+  const authenticatedFetch = useCallback(
+    async (path: string, init: RequestInit = {}) => {
+      const token = await freshToken()
+      const response = await fetch(`${baseUrl}${path}`, {
+        cache: 'no-store',
+        ...init,
+        headers: { Authorization: `Bearer ${token}`, ...init.headers },
+      })
+      if (response.status === 401) {
+        await logout()
+        throw new Error('La sesión venció')
+      }
+      if (!response.ok) {
+        const problem = (await response.json().catch(() => ({}))) as { detail?: string }
+        throw new Error(problem.detail ?? `Error ${response.status}`)
+      }
+      return response
+    },
+    [freshToken, logout],
+  )
 
-  const request = useCallback(async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
-    const response = await authenticatedFetch(path, {
-      ...init,
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...init.headers },
-    })
-    if (response.status === 204) return undefined as T
-    return response.json() as Promise<T>
-  }, [authenticatedFetch])
+  const request = useCallback(
+    async <T>(path: string, init: RequestInit = {}): Promise<T> => {
+      const response = await authenticatedFetch(path, {
+        ...init,
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...init.headers },
+      })
+      if (response.status === 204) return undefined as T
+      return response.json() as Promise<T>
+    },
+    [authenticatedFetch],
+  )
 
-  const download = useCallback(async (path: string, filename: string) => {
-    const response = await authenticatedFetch(path, { headers: { Accept: '*/*' } })
-    saveBlob(await response.blob(), filename)
-  }, [authenticatedFetch])
+  const download = useCallback(
+    async (path: string, filename: string) => {
+      const response = await authenticatedFetch(path, { headers: { Accept: '*/*' } })
+      saveBlob(await response.blob(), filename)
+    },
+    [authenticatedFetch],
+  )
 
-  const upload = useCallback(async <T,>(path: string, data: FormData): Promise<T> => {
-    const response = await authenticatedFetch(path, { method: 'POST', body: data })
-    return response.json() as Promise<T>
-  }, [authenticatedFetch])
+  const upload = useCallback(
+    async <T>(path: string, data: FormData): Promise<T> => {
+      const response = await authenticatedFetch(path, { method: 'POST', body: data })
+      return response.json() as Promise<T>
+    },
+    [authenticatedFetch],
+  )
 
-  const file = useCallback(async (path: string): Promise<Blob> => {
-    return (await authenticatedFetch(path, { headers: { Accept: '*/*' } })).blob()
-  }, [authenticatedFetch])
+  const file = useCallback(
+    async (path: string): Promise<Blob> => {
+      return (await authenticatedFetch(path, { headers: { Accept: '*/*' } })).blob()
+    },
+    [authenticatedFetch],
+  )
 
   return useMemo(() => ({ request, download, upload, file }), [request, download, upload, file])
 }

@@ -8,7 +8,10 @@ export function assignmentsApi(api: ApiClient) {
     forBed: (bedId: string) => api.request<Assignment[]>(`/beds/${bedId}/assignments`),
     create: (assignment: NewAssignment) => api.request('/bed-assignments', sendJson('POST', assignment)),
     end: (assignment: Assignment, reason: string) =>
-      api.request(`/bed-assignments/${assignment.id}/end`, sendJson('POST', { assignmentVersion: assignment.version, reason })),
+      api.request(
+        `/bed-assignments/${assignment.id}/end`,
+        sendJson('POST', { assignmentVersion: assignment.version, reason }),
+      ),
   }
 }
 

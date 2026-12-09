@@ -8,7 +8,11 @@ export function AuditTable({ events }: { events: AuditEvent[] }) {
   return (
     <CTable striped responsive>
       <CTableHead>
-        <CTableRow>{columns.map(column => <CTableHeaderCell key={column}>{column}</CTableHeaderCell>)}</CTableRow>
+        <CTableRow>
+          {columns.map(column => (
+            <CTableHeaderCell key={column}>{column}</CTableHeaderCell>
+          ))}
+        </CTableRow>
       </CTableHead>
       <CTableBody>
         {events.map(event => (
@@ -17,8 +21,12 @@ export function AuditTable({ events }: { events: AuditEvent[] }) {
             <CTableDataCell>{event.actorUsername}</CTableDataCell>
             <CTableDataCell>{event.action}</CTableDataCell>
             <CTableDataCell>{event.entityType}</CTableDataCell>
-            <CTableDataCell><span className="audit-outcome">{event.outcome}</span></CTableDataCell>
-            <CTableDataCell><code>{event.correlationId}</code></CTableDataCell>
+            <CTableDataCell>
+              <span className="audit-outcome">{event.outcome}</span>
+            </CTableDataCell>
+            <CTableDataCell>
+              <code>{event.correlationId}</code>
+            </CTableDataCell>
           </CTableRow>
         ))}
       </CTableBody>
