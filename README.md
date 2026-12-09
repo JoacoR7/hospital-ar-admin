@@ -64,8 +64,14 @@ Abrir `http://localhost:3000` e ingresar con alguno de los usuarios de prueba. L
 
 ### Pruebas y compilación
 
+Las pruebas recorren cada pantalla como lo haría un usuario: inician sesión con cada perfil, completan formularios y presionan botones. En lugar del servidor usan uno simulado, por lo que no hace falta tener el backend en marcha. Además de lo que se ve en pantalla, verifican qué pedidos se envían al servidor y con qué datos.
+
 ```powershell
 npm test               # pruebas automáticas
 npm.cmd run build      # verificación de tipos y compilación para producción
+npm.cmd run lint       # revisión del código con ESLint
+npm.cmd run format     # formato automático del código con Prettier
 npm audit --omit=dev   # revisión de vulnerabilidades en dependencias
 ```
+
+`npm.cmd run format:check` comprueba el formato sin modificar los archivos.
