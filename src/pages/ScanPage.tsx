@@ -2,16 +2,9 @@ import { CButton, CCard, CCardBody, CFormInput } from '@coreui/react'
 import { FormEvent, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi } from '../services/api'
-import type { Bed } from '../types'
+import type { ScanResult } from '../types'
 import { PageHeader, StatusBadge } from '../components/PageHeader'
 import { Icon } from '../components/Icon'
-
-type ScanResult = {
-  outcome: string
-  scannedAt: string
-  bed: Pick<Bed, 'visibleCode' | 'sector' | 'room' | 'status'>
-  patient?: { patientId: string; displayName: string; age: number; sex: string; admissionReason: string; baseConditions: string[]; vitalSigns: Record<string, string>; dailyEvolution: string[]; currentTreatment: string[]; indications: string[]; positiveStudies?: string[] }
-}
 
 export function ScanPage() {
   const { request } = useApi()
