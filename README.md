@@ -36,12 +36,27 @@ Es una aplicación web de una sola página (SPA) construida con **React** y **Ty
 - **Modo local:** se inicia sesión con usuario y contraseña del servidor local. La sesión dura mientras la pestaña esté abierta y se cierra al salir, al cerrar el navegador o al reiniciar el servidor.
 - **Modo producción:** el inicio de sesión se hace contra Keycloak con OpenID Connect y PKCE. Se activa definiendo `VITE_LOCAL_MODE=false` y las variables `VITE_KEYCLOAK_*`.
 
+## Cómo está organizado el código
+
+El código de `src/` sigue la misma separación en capas que el servidor. Las pantallas nunca llaman al servidor directamente: lo hacen a través de un hook propio, y ese hook usa la capa `api/`.
+
+| Carpeta | Qué contiene |
+|---|---|
+| `types/` | Las estructuras de datos de cada tema: camas, pacientes, asignaciones, historia clínica, usuarios y auditoría. |
+| `api/` | Las llamadas al servidor, un módulo por recurso. Se encarga del token de acceso y de los mensajes de error. |
+| `features/` | Una carpeta por pantalla. Cada una tiene un hook con el estado y las acciones (cargar y guardar datos) y los componentes visuales que la forman: la página, sus formularios y sus tablas. |
+| `shared/` | Componentes, hooks y utilidades que usan varias pantallas, como los encabezados, las insignias de estado o el formato de fechas. |
+| `auth/` | El inicio de sesión y los permisos de cada perfil. |
+| `app/` | La carga del perfil, las rutas y el diseño general con el menú lateral. |
+
+Así, cambiar cómo se ve una pantalla no afecta la forma en que se obtienen los datos, y un cambio en la API del servidor se resuelve en un único lugar.
+
 ## Ejecución local
 
 Requisitos: Node.js y el servidor (`hospital-ar-backend`) en marcha en el puerto 8080.
 
 ```powershell
-npm ci
+npm.cmd ci
 npm.cmd run dev
 ```
 
@@ -49,8 +64,14 @@ Abrir `http://localhost:3000` e ingresar con alguno de los usuarios de prueba. L
 
 ### Pruebas y compilación
 
+Las pruebas recorren cada pantalla como lo haría un usuario: inician sesión con cada perfil, completan formularios y presionan botones. En lugar del servidor usan uno simulado, por lo que no hace falta tener el backend en marcha. Además de lo que se ve en pantalla, verifican qué pedidos se envían al servidor y con qué datos.
+
 ```powershell
-npm test               # pruebas automáticas
-npm.cmd run build      # verificación de tipos y compilación para producción
-npm audit --omit=dev   # revisión de vulnerabilidades en dependencias
+npm.cmd test             # pruebas automáticas
+npm.cmd run build        # verificación de tipos y compilación para producción
+npm.cmd run lint         # revisión del código con ESLint
+npm.cmd run format       # formato automático del código con Prettier
+npm.cmd audit --omit=dev # revisión de vulnerabilidades en dependencias
 ```
+
+`npm.cmd run format:check` comprueba el formato sin modificar los archivos.
